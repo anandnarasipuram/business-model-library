@@ -1,35 +1,29 @@
 # Business Model Library (energy and IoT)
 
-Encyclopedia of business models with building blocks, evidence tags and sources, plus an advisor and a simulator.
+One repo, one version. A library of business models for energy and IoT products, with the five facts of each model (who pays, who gets paid, trigger, how often, who owns the asset), evidence levels, cases and sources.
 
-## Parts
-- `entries/` one JSON file per model (schema in `schema.md`). Private entries live in `private_entries/` (git-ignored, never pushed, never in the site).
-- `site/` static encyclopedia (search, filters). Deploy this folder on Cloudflare.
-- `app.py` Streamlit app: Advisor (use case to ranked models with warnings), Simulator (sliders, who gets what, what must be true), Library.
-- `engine/` catalog loader, matching (`match.py`), cash-flow simulation per archetype (`sim.py`), text intake (`intake.py`), LLM provider switch (`llm.py`, from Portfolio Copilot).
-- `scripts/build.py` validates entries and builds `site/entries.json`. With `--private` it writes `build/entries.private.json` instead (git-ignored).
-- `scripts/backtest.py` checks matching against the IHC models (needs private entries).
+## What is in here
+| Path | What it is |
+|---|---|
+| `app.py`, `store.py`, `bml_core.py` | The Streamlit app: library, match a use case, pre-mortem, move to a sector. After password login: add a model, log decisions. |
+| `library_public.json` | The 36 public models. Private models, notes and decisions are never in this repo. |
+| `setup.sql`, `secrets.toml.example` | Supabase tables and the secrets template for hosting. |
+| `tools/` | MCP server, watch script and tests that use the same library. See `tools/README.md`. |
+| `canvas/` | Sources of the Claude design canvas (the `.dc.html` boards, public library data, build and check scripts). |
 
-## Run
+## Run locally
 ```bash
 pip install -r requirements.txt
-python scripts/build.py                 # validate + build the public site data
-streamlit run app.py                    # public entries only
-BML_PRIVATE=1 streamlit run app.py      # include private entries (local only)
-python scripts/backtest.py              # IHC backtest
-cd site && python -m http.server 8000   # preview the static site
+streamlit run app.py
 ```
+Without secrets the app stores added models in a local file. For hosting use Supabase, so data survives restarts.
 
-Optional: copy `.env.example` to `.env` and set a provider key to let the Advisor read free text with an AI model. Without a key it uses keyword rules.
+## Host for free
+1. Supabase: create a project, run `setup.sql` in the SQL Editor.
+2. Streamlit Community Cloud: New app, this repo, branch `main`, main file `app.py`.
+3. In the app's Secrets, paste `secrets.toml.example` with your real `APP_PASSWORD` and Supabase URL and service key. Never commit them.
 
-## Ask-AI button and deployment (Cloudflare)
-- `worker/index.js` serves the site files and the endpoint `/api/ask`. It answers only from `site/entries.json` (public entries), cites entry ids, says "Not covered yet in the library." otherwise, caps question length and rate-limits per visitor (best effort; add a Cloudflare rate limiting rule for a hard limit).
-- `wrangler.jsonc` points the Worker at `site/`.
-- Deploy: connect the GitHub repo to Cloudflare Workers, no build command, deploy command `npx wrangler deploy`.
-- Add the secret `COHERE_API_KEY` in Cloudflare (Settings, Variables and Secrets). The key never reaches the browser. Without it the button answers "not configured yet".
-- Run `python scripts/build.py` before every push so `site/entries.json` is current.
+Free tiers change: apps sleep when idle and Supabase free projects pause when unused. Check both before relying on it.
 
-## Important
-- All simulation inputs are placeholders (evidence: assumed) until you replace them.
-- Entries marked `TO CONFIRM` (the private IHC entries) need your facts before they count as evidence.
-- Run `python scripts/build.py` before every push so `site/entries.json` is current.
+## Evidence rule
+Models are desk research. `Assumed` means described by the company, not proven to work. Only a human sets `Proven`.

@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Review and watch</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<!--FONTS-->
+<style>
+/*BASE*/
+.q{display:flex;flex-direction:column;gap:12px;padding:18px 22px 20px 30px;background:#F3F4EF;border:1px solid #C5CBC4}
+.ck{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;padding:6px 0;border-top:1px solid #C5CBC4;font-size:15px}
+.sum{flex:1 1 130px;display:flex;flex-direction:column;gap:2px;padding-top:12px;border-top:1.5px solid #14202B}
+</style>
+</helmet>
+<div style="min-height:1800px;background:#E6E9E3">
+
+<!--NAV:review-->
+
+<div style="max-width:1280px;margin:0 auto;padding:48px 40px 80px;display:flex;flex-direction:column;gap:32px">
+
+<div style="display:flex;flex-direction:column;gap:14px;max-width:820px">
+<h1 class="disp" style="font-size:44px;line-height:1.04">Review and watch</h1>
+<p class="serif" style="font-size:21px;line-height:1.5">Entries from other PMs and from the watch wait here until a reviewer approves them. Nothing goes to the team or the public site on its own.</p>
+</div>
+
+<div role="group" aria-label="Choose a view" style="display:flex;flex-wrap:wrap;gap:8px">
+<sc-for list="{{tabs}}" as="t" hint-placeholder-count="2">
+<button type="button" class="pill" aria-pressed="{{t.pressed}}" onClick="{{t.pick}}" style="background:{{t.bg}};color:{{t.fg}}">{{t.label}}</button>
+</sc-for>
+</div>
+
+<sc-if value="{{isQueue}}" hint-placeholder-val="{{ true }}">
+<div style="display:flex;flex-direction:column;gap:20px;max-width:900px">
+<div style="display:flex;flex-wrap:wrap;gap:0 32px">
+<div class="sum"><span class="muted" style="font-size:14px">In review</span><b style="font-size:24px">{{nReview}}</b></div>
+<div class="sum"><span class="muted" style="font-size:14px">Approved</span><b style="font-size:24px">{{nMerged}}</b></div>
+<div class="sum"><span class="muted" style="font-size:14px">Returned</span><b style="font-size:24px">{{nReturned}}</b></div>
+</div>
+<p class="muted" style="font-size:14px">Sample queue. These four items show how a submission looks. Your team's real items replace them. Approving an item counts as the reviewer sign-off for the evidence rule.</p>
+
+<sc-for list="{{queue}}" as="q" hint-placeholder-count="4">
+<div class="q edge {{q.cls}}">
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px">
+<b style="font-size:19px;flex:1 1 300px">{{q.name}}</b>
+<span class="chip">Wants: {{q.requested}}</span>
+<span style="display:flex;align-items:center;gap:6px;font-size:14px"><span class="ev {{q.evCls}}" aria-hidden="true"></span>{{q.evidence}}</span>
+<span class="chip {{q.statusCls}}">{{q.status}}</span>
+</div>
+<span class="muted" style="font-size:14px">From {{q.origin}}</span>
+<div>
+<sc-for list="{{q.checks}}" as="c" hint-placeholder-count="3">
+<div class="ck"><span class="chip {{c.cls}}" style="flex:0 0 58px;text-align:center">{{c.state}}</span><span style="flex:1 1 260px">{{c.label}}</span><span class="muted" style="flex:1 1 220px;font-size:14px">{{c.detail}}</span></div>
+</sc-for>
+<div style="border-top:1px solid #C5CBC4"></div>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center">
+<button type="button" class="btn sm" disabled="{{q.cannotApprove}}" onClick="{{q.approve}}">Approve for {{q.requested}}</button>
+<button type="button" class="btn alt sm" disabled="{{q.cannotReturn}}" onClick="{{q.giveBack}}">Return to contributor</button>
+<sc-if value="{{q.blocked}}" hint-placeholder-val="{{ false }}"><span class="muted" style="font-size:14px">Approval is blocked until every check passes.</span></sc-if>
+</div>
+</div>
+</sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{isWatch}}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-wrap:wrap;gap:48px;align-items:flex-start">
+
+<div style="flex:1 1 640px;min-width:0;max-width:820px;display:flex;flex-direction:column;gap:16px">
+<h2 class="disp" style="font-size:24px">Candidates</h2>
+<p class="serif" style="font-size:19px;line-height:1.5">The watch reads the sources you list, picks out passages that describe how a company earns money, and checks each one against the library. A candidate starts as Assumed. Sending it to review is your call.</p>
+<p class="muted" style="font-size:14px">The two rows below are examples of how a candidate looks. Real candidates appear here after the watch script has run.</p>
+
+<sc-for list="{{cands}}" as="c" hint-placeholder-count="2">
+<div class="q" style="padding-left:22px">
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px">
+<b style="font-size:19px;flex:1 1 300px">{{c.title}}</b>
+<span class="chip off">Example</span>
+<span class="chip">{{c.precheck}}</span>
+<span style="display:flex;align-items:center;gap:6px;font-size:14px"><span class="ev assumed" aria-hidden="true"></span>Assumed</span>
+</div>
+<p class="serif" style="font-size:18px;line-height:1.5">{{c.snippet}}</p>
+<span class="muted" style="font-size:14px">Found in: {{c.where}}</span>
+<div style="display:flex;flex-wrap:wrap;gap:10px 14px">
+<button type="button" class="btn sm" onClick="{{c.send}}">Send to review</button>
+<button type="button" class="btn alt sm" onClick="{{c.dismiss}}">Dismiss</button>
+</div>
+</div>
+</sc-for>
+<sc-if value="{{noCands}}" hint-placeholder-val="{{ false }}">
+<div style="padding:22px 24px;background:#F3F4EF;border:1.5px dashed #14202B"><p class="serif" style="font-size:19px">No candidates waiting.</p></div>
+</sc-if>
+<sc-if value="{{sentMsg}}" hint-placeholder-val="{{ false }}"><p role="status" style="font-weight:600">{{sentText}}</p></sc-if>
+</div>
+
+<div style="flex:1 1 320px;max-width:420px;display:flex;flex-direction:column;gap:24px">
+<div style="display:flex;flex-direction:column;gap:14px;padding:22px 24px;background:#F3F4EF;border:1.5px solid #14202B">
+<h2 class="disp" style="font-size:20px">Sources to watch</h2>
+<sc-if value="{{noSources}}" hint-placeholder-val="{{ true }}"><p class="muted" style="font-size:15px">No source yet. Add a feed or a page address.</p></sc-if>
+<sc-for list="{{sources}}" as="x" hint-placeholder-count="1">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-top:1px solid #C5CBC4;font-size:15px"><span style="overflow-wrap:anywhere">{{x.url}} <span class="muted">({{x.kind}})</span></span><button type="button" class="btn alt sm" onClick="{{x.remove}}">Remove</button></div>
+</sc-for>
+<div class="fld"><label for="w-url">Address</label><input type="text" id="w-url" value="{{urlIn}}" onChange="{{setUrl}}" placeholder="https://"></div>
+<div style="display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end">
+<div class="fld" style="flex:1 1 120px"><label for="w-kind">Type</label><select id="w-kind" value="{{kindIn}}" onChange="{{setKind}}"><option value="Feed">Feed</option><option value="Page">Page</option></select></div>
+<button type="button" class="btn sm" disabled="{{cannotAddSource}}" onClick="{{addSource}}">Add source</button>
+</div>
+<span class="muted" style="font-size:13px">Only http and https addresses. Private network addresses are refused.</span>
+</div>
+
+<div style="display:flex;flex-direction:column;gap:12px;padding:22px 24px;background:#F3F4EF;border:1px solid #C5CBC4">
+<h2 class="disp" style="font-size:20px">What it looks for</h2>
+<div style="display:flex;flex-wrap:wrap;gap:6px">
+<sc-for list="{{keywords}}" as="k" hint-placeholder-count="6"><span class="tag">{{k}}</span></sc-for>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end">
+<div class="fld" style="flex:1 1 160px"><label for="w-kw">Add a phrase</label><input type="text" id="w-kw" value="{{kwIn}}" onChange="{{setKw}}"></div>
+<button type="button" class="btn alt sm" disabled="{{cannotAddKw}}" onClick="{{addKw}}">Add</button>
+</div>
+<div class="fld"><label for="w-sched">How often</label><select id="w-sched" value="{{schedule}}" onChange="{{setSchedule}}"><option value="Daily">Daily</option><option value="Weekly">Weekly</option></select></div>
+<span class="muted" style="font-size:13px">Last run: not run yet. The script reads this setup from the watch file. See Use in Claude.</span>
+</div>
+</div>
+
+</div>
+</sc-if>
+
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1360,"height":1800}}'>
+const EVR = { Proven: 'proven', Contested: 'contested', Failed: 'failed', Assumed: 'assumed', Guessed: 'guessed' };
+const SEED_QUEUE = [
+{ id: 'q1', name: 'Fleet data resale', requested: 'Team', evidence: 'Guessed', sources: 0, firstHand: false, facts: 3, privateAttached: '', dup: '', origin: 'You, sample', status: 'In review' },
+{ id: 'q2', name: 'Site-host charging share', requested: 'Public', evidence: 'Assumed', sources: 0, firstHand: false, facts: 4, privateAttached: '', dup: '', origin: 'You, sample', status: 'In review' },
+{ id: 'q3', name: 'Hardware sale plus yearly software', requested: 'Public', evidence: 'Proven', sources: 0, firstHand: true, facts: 5, privateAttached: '3 private notes and 1 private case are attached', dup: '', origin: 'You, sample', status: 'In review' },
+{ id: 'q4', name: 'Comfort as a monthly service', requested: 'Team', evidence: 'Guessed', sources: 0, firstHand: false, facts: 4, privateAttached: '', dup: 'Variant of Device rental: same payer and rhythm, different trigger. Allowed as a separate model.', origin: 'You, sample', status: 'In review' }
+];
+const SEED_CANDS = [
+{ id: 'c1', title: 'Parking-site charging operator', snippet: 'The operator installs chargers on host parking sites and splits the usage revenue with the host.', where: 'a sample feed item', precheck: 'Variant of Site-host charging share', variantOf: 'Site-host charging share' },
+{ id: 'c2', title: 'Heat pump installer selling comfort by the month', snippet: 'The customer pays a flat monthly price for a warm home, and the installer owns, installs and services the heat pump.', where: 'a sample web page', precheck: 'Variant of Device rental', variantOf: 'Device rental' }
+];
+const KEYWORDS = ['business model', 'subscription', 'revenue share', 'as a service', 'savings share', 'flexibility', 'per unit', 'monthly fee'];
+
+function runChecks(q) {
+const list = [
+{ label: 'No private notes attached', ok: !q.privateAttached, detail: q.privateAttached },
+{ label: 'Duplicate check clear', ok: true, detail: q.dup },
+{ label: 'At least 3 of 5 mechanism facts stated', ok: q.facts >= 3, detail: q.facts + ' of 5 stated' }
+];
+if (q.requested === 'Public') {
+list.push({ label: 'At least one public source', ok: q.sources >= 1, detail: q.sources + ' sources' });
+if (q.evidence === 'Proven') list.push({ label: 'Proven rule met', ok: q.sources >= 2 || q.firstHand, detail: 'Two independent sources, or a first-hand account plus the reviewer sign-off' });
+}
+return list;
+}
+
+class Component extends DCLogic {
+constructor(props) {
+super(props);
+this.state = { tab: 'queue', queue: SEED_QUEUE.slice(), cands: SEED_CANDS.slice(), sources: [], urlIn: '', kindIn: 'Feed', kwList: KEYWORDS.slice(), kwIn: '', schedule: 'Daily', sent: '' };
+}
+renderVals() {
+const s = this.state;
+const setStatus = (id, status) => this.setState({ queue: s.queue.map((q) => (q.id === id ? Object.assign({}, q, { status }) : q)) });
+const queue = s.queue.map((q) => {
+const checks = runChecks(q);
+const allOk = checks.every((c) => c.ok);
+const open = q.status === 'In review';
+return {
+name: q.name, requested: q.requested, evidence: q.evidence, evCls: EVR[q.evidence], origin: q.origin, status: q.status,
+statusCls: q.status === 'Returned' ? 'bad' : (q.status === 'In review' ? 'off' : ''),
+cls: q.requested === 'Team' ? 'l-team' : '',
+checks: checks.map((c) => ({ label: c.label, detail: c.detail, state: c.ok ? 'Pass' : 'Open', cls: c.ok ? '' : 'off' })),
+cannotApprove: !(open && allOk), cannotReturn: !open, blocked: open && !allOk,
+approve: () => setStatus(q.id, 'Approved'),
+giveBack: () => setStatus(q.id, 'Returned')
+};
+});
+const n = (st) => s.queue.filter((q) => q.status === st).length;
+const cands = s.cands.map((c) => ({
+title: c.title, snippet: c.snippet, where: c.where, precheck: c.precheck,
+send: () => this.setState({
+cands: s.cands.filter((x) => x.id !== c.id),
+queue: [{ id: 'w' + c.id, name: c.title, requested: 'Team', evidence: 'Assumed', sources: 0, firstHand: false, facts: 3, privateAttached: '', dup: c.precheck + ': allowed as a separate model if it differs.', origin: 'the watch, example', status: 'In review' }].concat(s.queue),
+sent: '“' + c.title + '” was sent to the review queue as Assumed.'
+}),
+dismiss: () => this.setState({ cands: s.cands.filter((x) => x.id !== c.id), sent: '' })
+}));
+const sources = s.sources.map((x, i) => ({ url: x.url, kind: x.kind, remove: () => this.setState({ sources: s.sources.filter((_, j) => j !== i) }) }));
+const okUrl = /^https?:\/\/[^\s]+\.[^\s]+/i.test(s.urlIn.trim());
+const tabs = [['queue', 'Review queue'], ['watch', 'Watch']].map(([id, label]) => ({
+label, pressed: s.tab === id, bg: s.tab === id ? '#14202B' : '#F3F4EF', fg: s.tab === id ? '#F3F4EF' : '#14202B',
+pick: () => this.setState({ tab: id })
+}));
+return {
+tabs, isQueue: s.tab === 'queue', isWatch: s.tab === 'watch',
+queue, nReview: n('In review'), nMerged: n('Approved'), nReturned: n('Returned'),
+cands, noCands: cands.length === 0, sentMsg: s.sent !== '', sentText: s.sent,
+sources, noSources: sources.length === 0,
+urlIn: s.urlIn, setUrl: (e) => this.setState({ urlIn: e.target.value }),
+kindIn: s.kindIn, setKind: (e) => this.setState({ kindIn: e.target.value }),
+cannotAddSource: !okUrl,
+addSource: () => this.setState({ sources: s.sources.concat([{ url: s.urlIn.trim(), kind: s.kindIn }]), urlIn: '' }),
+keywords: s.kwList, kwIn: s.kwIn, setKw: (e) => this.setState({ kwIn: e.target.value }),
+cannotAddKw: s.kwIn.trim() === '',
+addKw: () => this.setState({ kwList: s.kwList.concat([s.kwIn.trim()]), kwIn: '' }),
+schedule: s.schedule, setSchedule: (e) => this.setState({ schedule: e.target.value })
+};
+}
+}
+</script>
+</body>
+</html>

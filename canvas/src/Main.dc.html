@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Library</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<!--FONTS-->
+<style>
+/*BASE*/
+.model{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:14px 28px;padding:22px 24px 22px 28px;background:#F3F4EF;border-top:1px solid #C5CBC4}
+.model:hover{background:#FBFBF8}
+.model:focus-visible{outline:3px solid #1C5CA8;outline-offset:-3px}
+.model .glyph{flex:0 0 132px;height:40px}
+.model .main{flex:1 1 300px;min-width:0}
+.model .inv{flex:0 0 170px;display:flex;flex-wrap:wrap;gap:6px}
+.model .evc{flex:0 0 150px;display:flex;flex-direction:column;gap:4px;font-size:14px}
+</style>
+</helmet>
+<div style="min-height:1900px;background:#E6E9E3">
+
+<!--NAV:library-->
+
+<div style="max-width:1280px;margin:0 auto;padding:0 40px">
+
+<div style="display:flex;flex-wrap:wrap;gap:40px 64px;align-items:flex-end;padding:64px 0 48px">
+<div style="flex:1 1 560px;display:flex;flex-direction:column;gap:24px">
+<h1 class="disp" style="font-size:60px;line-height:1.02">How energy and IoT products make money</h1>
+<p class="serif" style="font-size:21px;line-height:1.5;max-width:600px">Every model is drawn as a flow: who pays whom, what moves between them, and what it takes to run. Each one says who is allowed to run it, where it failed, and how well it is proven.</p>
+<div style="display:flex;flex-wrap:wrap;gap:10px 14px">
+<a class="btn alt sm" href="Premortem.dc.html">Run a pre-mortem</a>
+<a class="btn alt sm" href="Transplant.dc.html">Move a model to another sector</a>
+<a class="btn alt sm" href="Decisions.dc.html">Decision log</a>
+</div>
+</div>
+<div style="flex:1 1 380px;max-width:480px;display:flex;flex-direction:column;gap:14px;background:#F3F4EF;border:1.5px solid #14202B;padding:22px">
+<label for="usecase" style="font-weight:700;font-size:17px">Describe the customer and what they need</label>
+<textarea id="usecase" rows="4" style="font:inherit;font-size:16px;line-height:1.45;padding:12px;border:1px solid #8E978F;background:#FBFBF8;color:#14202B;resize:vertical">Housing cooperative with 40 older multi-family buildings. Gas boilers, no budget for heat pumps yet, wants lower running and CO2 costs.</textarea>
+<a href="Matcher.dc.html" class="btn" style="align-self:flex-start">Match models</a>
+</div>
+</div>
+
+<div style="display:flex;flex-wrap:wrap;gap:12px 36px;align-items:center;padding:16px 0;border-top:1.5px solid #14202B;border-bottom:1px solid #C5CBC4;font-size:15px">
+<span style="font-weight:700">Reading the glyphs</span>
+<span style="display:flex;align-items:center;gap:10px"><svg aria-hidden="true" width="44" height="8"><line x1="0" y1="4" x2="44" y2="4" stroke="#8A4616" stroke-width="3"/></svg>Money</span>
+<span style="display:flex;align-items:center;gap:10px"><svg aria-hidden="true" width="44" height="8"><line x1="0" y1="4" x2="44" y2="4" stroke="#1C5CA8" stroke-width="3"/></svg>Energy</span>
+<span style="display:flex;align-items:center;gap:10px"><svg aria-hidden="true" width="44" height="8"><line x1="0" y1="4" x2="44" y2="4" stroke="#44505E" stroke-width="3" stroke-dasharray="6 4"/></svg>Data</span>
+<span style="display:flex;align-items:center;gap:10px"><svg aria-hidden="true" width="44" height="8"><line x1="0" y1="4" x2="44" y2="4" stroke="#14202B" stroke-width="1.5"/></svg>Work, such as an install</span>
+</div>
+
+<div style="display:flex;flex-wrap:wrap;gap:40px;padding:32px 0 80px;align-items:flex-start">
+
+<div style="flex:0 0 240px;display:flex;flex-direction:column;gap:22px">
+<div class="fld"><label for="q">Search</label><input type="text" id="q" value="{{q}}" onChange="{{setQ}}" placeholder="Name or what it does"></div>
+<fieldset style="border:0;margin:0;padding:0">
+<legend style="font-weight:700;padding:0 0 6px">Sector</legend>
+<sc-for list="{{sectorOpts}}" as="o" hint-placeholder-count="9">
+<label class="chk"><input type="checkbox" id="{{o.id}}" checked="{{o.checked}}" onChange="{{o.toggle}}">{{o.label}}</label>
+</sc-for>
+</fieldset>
+<fieldset style="border:0;margin:0;padding:0">
+<legend style="font-weight:700;padding:0 0 6px">Where the value comes from</legend>
+<sc-for list="{{streamOpts}}" as="o" hint-placeholder-count="8">
+<label class="chk"><input type="checkbox" id="{{o.id}}" checked="{{o.checked}}" onChange="{{o.toggle}}">{{o.label}}</label>
+</sc-for>
+</fieldset>
+<fieldset style="border:0;margin:0;padding:0">
+<legend style="font-weight:700;padding:0 0 6px">Must involve</legend>
+<sc-for list="{{mustOpts}}" as="o" hint-placeholder-count="4">
+<label class="chk"><input type="checkbox" id="{{o.id}}" checked="{{o.checked}}" onChange="{{o.toggle}}">{{o.label}}</label>
+</sc-for>
+</fieldset>
+<fieldset style="border:0;margin:0;padding:0">
+<legend style="font-weight:700;padding:0 0 6px">Evidence</legend>
+<sc-for list="{{evOpts}}" as="o" hint-placeholder-count="5">
+<label class="chk"><input type="checkbox" id="{{o.id}}" checked="{{o.checked}}" onChange="{{o.toggle}}"><span class="ev {{o.cls}}" aria-hidden="true"></span>{{o.label}}</label>
+</sc-for>
+</fieldset>
+<fieldset style="border:0;margin:0;padding:0">
+<legend style="font-weight:700;padding:0 0 6px">Who can see it</legend>
+<sc-for list="{{layerOpts}}" as="o" hint-placeholder-count="3">
+<label class="chk"><input type="checkbox" id="{{o.id}}" checked="{{o.checked}}" onChange="{{o.toggle}}">{{o.label}}</label>
+</sc-for>
+</fieldset>
+<div style="display:flex;flex-direction:column;gap:10px;padding:14px;background:#F3F4EF;border:1px solid #C5CBC4;font-size:14px">
+<span style="display:flex;gap:10px;align-items:center"><span aria-hidden="true" style="flex:0 0 7px;height:28px;background:repeating-linear-gradient(180deg,#2F8F46 0 7px,#E3C400 7px 14px)"></span><b>Green and yellow edge</b></span>
+<span class="muted">Private. Only you see it.</span>
+<span style="display:flex;gap:10px;align-items:center"><span aria-hidden="true" style="flex:0 0 7px;height:28px;background:#1C5CA8"></span><b>Solid blue edge</b></span>
+<span class="muted">Team. Shared after a reviewer approves it.</span>
+<span class="muted">No edge: public.</span>
+<span class="muted">Every entry carries a verified date and a review-by date: six months when it depends on a rule, twelve otherwise.</span>
+</div>
+</div>
+
+<div style="flex:1 1 640px;min-width:0">
+<div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px;padding-bottom:12px">
+<h2 class="disp" style="font-size:22px">Catalogue</h2>
+<span class="muted" style="font-size:15px">{{countText}}</span>
+</div>
+
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="4">
+<a class="model edge {{r.cls}}" href="Entry.dc.html">
+<svg class="glyph" aria-hidden="true" viewBox="0 0 132 40">
+<sc-for list="{{r.boxes}}" as="b" hint-placeholder-count="2"><rect x="{{b.x}}" y="{{b.y}}" width="{{b.w}}" height="{{b.h}}" rx="2" fill="{{b.fill}}" stroke="#14202B" stroke-width="1.5"></rect></sc-for>
+<sc-for list="{{r.lines}}" as="l" hint-placeholder-count="2"><line x1="{{l.x1}}" y1="{{l.y1}}" x2="{{l.x2}}" y2="{{l.y2}}" stroke="{{l.color}}" stroke-width="2.5" stroke-dasharray="{{l.dash}}"></line></sc-for>
+</svg>
+<div class="main">
+<h3 class="disp" style="font-size:19px;line-height:1.2">{{r.name}}</h3>
+<p class="serif" style="font-size:17px;color:#54606D;margin-top:4px">{{r.summary}}</p>
+<span class="muted" style="display:block;margin-top:6px;font-size:13px">{{r.metaLine}}</span>
+<sc-if value="{{r.hasScope}}" hint-placeholder-val="{{ false }}"><span style="display:block;margin-top:4px;font-size:14px;font-weight:600">{{r.scope}}</span></sc-if>
+<sc-if value="{{r.hasNote}}" hint-placeholder-val="{{ false }}"><span class="muted" style="display:block;margin-top:4px;font-size:13px">{{r.evNote}}</span></sc-if>
+<sc-if value="{{r.hasNotes}}" hint-placeholder-val="{{ false }}"><span class="muted" style="display:block;margin-top:6px;font-size:13px">My notes attached</span></sc-if>
+</div>
+<div class="inv"><sc-for list="{{r.involves}}" as="t" hint-placeholder-count="3"><span class="tag">{{t}}</span></sc-for></div>
+<div class="evc">
+<span style="display:flex;align-items:center;gap:8px;font-weight:600"><span class="ev {{r.evCls}}" aria-hidden="true"></span>{{r.evidence}}</span>
+<span class="muted" style="font-size:13px">{{r.fresh}}</span>
+<sc-if value="{{r.needsSource}}" hint-placeholder-val="{{ false }}"><span class="tag dash" style="align-self:flex-start">Needs a public source</span></sc-if>
+</div>
+</a>
+</sc-for>
+
+<sc-if value="{{noRows}}" hint-placeholder-val="{{ false }}">
+<div style="padding:32px 28px;background:#F3F4EF;border-top:1px solid #C5CBC4">
+<p class="serif" style="font-size:19px">No model matches these filters. Loosen a filter on the left.</p>
+</div>
+</sc-if>
+<div style="border-top:1px solid #C5CBC4"></div>
+
+<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px;padding:28px 0">
+<p class="serif" style="font-size:19px;max-width:560px">Prefer to ask in plain words? The library also runs inside Claude, with private notes left out unless you allow them.</p>
+<a class="btn alt" href="Connect.dc.html">Use the library in Claude</a>
+</div>
+</div>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1360,"height":1900}}'>
+const LIB = /*DATA:main*/null;
+const META = /*DATA:META*/null;
+const COLORS = { money: '#8A4616', energy: '#1C5CA8', data: '#44505E', work: '#14202B' };
+const slug = (t) => t.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+
+class Component extends DCLogic {
+constructor(props) {
+super(props);
+this.state = { q: '', sectorsOff: {}, streamsOff: {}, must: {}, evOff: {}, layersOff: {} };
+}
+renderVals() {
+const s = this.state;
+const flip = (key, x) => () => this.setState({ [key]: Object.assign({}, s[key], { [x]: !s[key][x] }) });
+const count = (fn) => LIB.filter(fn).length;
+const q = s.q.trim().toLowerCase();
+const mustKeys = Object.keys(s.must).filter((k) => s.must[k]);
+
+const vis = LIB.filter((m) => {
+if (q && (m.name + ' ' + m.summary).toLowerCase().indexOf(q) < 0) return false;
+if (!m.sectors.some((x) => !s.sectorsOff[x])) return false;
+if (!m.valueStreams.some((x) => !s.streamsOff[x])) return false;
+if (mustKeys.some((k) => m.involves.indexOf(k) < 0)) return false;
+if (s.evOff[m.evidence]) return false;
+if (s.layersOff[m.layer]) return false;
+return true;
+});
+
+const rows = vis.map((m) => {
+const needsSource = m.layer !== 'private' && m.sources === 0;
+return {
+name: m.name, summary: m.summary, involves: m.involves, evidence: m.evidence,
+evCls: m.evidence.toLowerCase(),
+cls: m.layer === 'private' ? 'l-private' : (m.layer === 'team' ? 'l-team' : ''),
+metaLine: m.sectors.join(', ') + '  |  ' + m.valueStreams.join(', '),
+hasScope: !!m.scope, scope: m.scope,
+hasNote: !!m.evidenceNote, evNote: m.evidenceNote,
+hasNotes: m.hasNotes,
+fresh: (m.verified ? 'Verified ' + m.verified : 'Not verified') + '. Review by ' + m.reviewBy,
+needsSource,
+boxes: m.glyph.boxes.map((b) => ({ x: b[0], y: b[1], w: b[2], h: b[3], fill: b[4] ? '#14202B' : '#F3F4EF' })),
+lines: m.glyph.lines.map((l) => ({ x1: l[0], y1: l[1], x2: l[2], y2: l[3], color: COLORS[l[4]], dash: l[4] === 'data' ? '6 4' : '' }))
+};
+});
+
+const sectorOpts = META.sectors.map((x) => ({ id: 'sec-' + slug(x), label: x, checked: !s.sectorsOff[x], toggle: flip('sectorsOff', x) }));
+const streamOpts = META.valueStreams.map((x) => ({ id: 'vs-' + slug(x), label: x, checked: !s.streamsOff[x], toggle: flip('streamsOff', x) }));
+const mustOpts = ['Hardware', 'Software', 'Sites', 'People'].map((x) => ({ id: 'must-' + slug(x), label: x, checked: !!s.must[x], toggle: flip('must', x) }));
+const evOpts = META.evidenceLevels.map((x) => ({ id: 'ev-' + slug(x), label: x + ' (' + count((m) => m.evidence === x) + ')', cls: x.toLowerCase(), checked: !s.evOff[x], toggle: flip('evOff', x) }));
+const layerOpts = [['public', 'Public'], ['team', 'Team'], ['private', 'Private, only you']].map(([k, label]) => ({ id: 'ly-' + k, label: label + ' (' + count((m) => m.layer === k) + ')', checked: !s.layersOff[k], toggle: flip('layersOff', k) }));
+
+const needSrc = LIB.filter((m) => m.layer !== 'private' && m.sources === 0).length;
+return {
+q: s.q, setQ: (e) => this.setState({ q: e.target.value }),
+sectorOpts, streamOpts, mustOpts, evOpts, layerOpts, rows,
+noRows: rows.length === 0,
+countText: rows.length + ' of ' + LIB.length + ' models. ' + needSrc + ' need a public source.'
+};
+}
+}
+</script>
+</body>
+</html>

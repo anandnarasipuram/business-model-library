@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Decision log</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<!--FONTS-->
+<style>
+/*BASE*/
+.dec{display:flex;flex-direction:column;gap:10px;padding:18px 22px 20px 30px;background:#F3F4EF;border:1px solid #C5CBC4}
+.sum{flex:1 1 130px;display:flex;flex-direction:column;gap:2px;padding-top:12px;border-top:1.5px solid #14202B}
+</style>
+</helmet>
+<div style="min-height:1900px;background:#E6E9E3">
+
+<!--NAV:decisions-->
+
+<div style="max-width:1280px;margin:0 auto;padding:48px 40px 80px;display:flex;flex-direction:column;gap:32px">
+
+<div style="display:flex;flex-direction:column;gap:14px;max-width:820px">
+<h1 class="disp" style="font-size:44px;line-height:1.04">Decision log</h1>
+<p class="serif" style="font-size:21px;line-height:1.5">Record which model you chose for which customer, why, and what happened. After a year, this is worth more than any catalogue entry. Failed and worked decisions feed the pre-mortem and the evidence on each model.</p>
+</div>
+
+<div style="display:flex;flex-wrap:wrap;gap:0 32px;max-width:900px">
+<div class="sum"><span class="muted" style="font-size:14px">Decisions</span><b style="font-size:24px">{{total}}</b></div>
+<div class="sum"><span class="muted" style="font-size:14px">Worked</span><b style="font-size:24px">{{nWorked}}</b></div>
+<div class="sum"><span class="muted" style="font-size:14px">Failed</span><b style="font-size:24px">{{nFailed}}</b></div>
+<div class="sum"><span class="muted" style="font-size:14px">In market, no result yet</span><b style="font-size:24px">{{nLaunched}}</b></div>
+<div class="sum"><span class="muted" style="font-size:14px">Pending</span><b style="font-size:24px">{{nPending}}</b></div>
+</div>
+
+<div style="display:flex;flex-wrap:wrap;gap:48px;align-items:flex-start">
+
+<div style="flex:1 1 640px;min-width:0;max-width:820px;display:flex;flex-direction:column;gap:14px">
+<div role="group" aria-label="Filter by outcome" style="display:flex;flex-wrap:wrap;gap:8px">
+<sc-for list="{{filters}}" as="f" hint-placeholder-count="6">
+<button type="button" class="pill" aria-pressed="{{f.pressed}}" onClick="{{f.pick}}" style="background:{{f.bg}};color:{{f.fg}}">{{f.label}}</button>
+</sc-for>
+</div>
+
+<sc-for list="{{rows}}" as="d" hint-placeholder-count="4">
+<div class="dec edge {{d.cls}}">
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px">
+<b style="font-size:18px;flex:1 1 300px">{{d.useCase}}</b>
+<span class="chip {{d.chipCls}}">{{d.outcome}}</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px 24px;font-size:15px"><span>Chose: <a href="Entry.dc.html" style="text-decoration:underline;text-underline-offset:3px;font-weight:600">{{d.model}}</a></span><span class="muted">{{d.date}}</span><span class="muted">{{d.layerLabel}}</span></div>
+<p class="serif" style="font-size:18px;line-height:1.45"><b>Why:</b> {{d.why}}</p>
+<p class="serif" style="font-size:18px;line-height:1.45"><b>Result:</b> {{d.result}}</p>
+</div>
+</sc-for>
+<sc-if value="{{noRows}}" hint-placeholder-val="{{ false }}"><p class="serif" style="font-size:19px;padding:18px 0">No decision with this outcome yet.</p></sc-if>
+</div>
+
+<div style="flex:1 1 320px;max-width:400px;display:flex;flex-direction:column;gap:24px">
+<form onSubmit="{{noSubmit}}" style="background:#F3F4EF;border:1.5px solid #14202B;padding:22px 24px 24px;display:flex;flex-direction:column;gap:16px">
+<h2 class="disp" style="font-size:20px">Log a decision</h2>
+<div class="fld"><label for="d-use">Customer or use case</label><textarea id="d-use" rows="2" value="{{fUse}}" onChange="{{setUse}}"></textarea></div>
+<div class="fld"><label for="d-model">Model you chose</label>
+<select id="d-model" value="{{fModel}}" onChange="{{setModel}}"><sc-for list="{{modelOpts}}" as="o" hint-placeholder-count="8"><option value="{{o.id}}">{{o.name}}</option></sc-for></select></div>
+<div class="fld"><label for="d-why">Why this model</label><textarea id="d-why" rows="2" value="{{fWhy}}" onChange="{{setWhy}}"></textarea></div>
+<div class="fld"><label for="d-out">Outcome so far</label>
+<select id="d-out" value="{{fOutcome}}" onChange="{{setOutcome}}"><sc-for list="{{outcomeOpts}}" as="o" hint-placeholder-count="5"><option value="{{o.v}}">{{o.v}}</option></sc-for></select></div>
+<div class="fld"><label for="d-res">What happened</label><textarea id="d-res" rows="2" value="{{fResult}}" onChange="{{setResult}}"></textarea></div>
+<div class="fld"><label for="d-date">Date</label><input type="text" id="d-date" value="{{fDate}}" onChange="{{setDate}}" placeholder="For example, Mar 2027"></div>
+<button type="button" class="btn" disabled="{{cannotAdd}}" onClick="{{addDecision}}">Add to the log</button>
+</form>
+
+<div style="display:flex;flex-direction:column;gap:10px;padding:18px 20px;background:#F3F4EF;border:1px solid #C5CBC4">
+<h2 class="disp" style="font-size:18px">By model</h2>
+<sc-for list="{{rollup}}" as="r" hint-placeholder-count="4">
+<div style="display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid #C5CBC4;font-size:15px"><span>{{r.name}}</span><span class="muted">{{r.text}}</span></div>
+</sc-for>
+</div>
+<div style="padding:16px;background:#F3F4EF;border:1px solid #C5CBC4;font-size:14px;line-height:1.5" class="muted">Decisions are private by default. Before you share one with a team, check what your employer allows.</div>
+</div>
+
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1360,"height":1900}}'>
+const MODELS = /*DATA:names*/null;
+const SEED = /*DATA:DECISIONS*/null;
+const OUTCOMES = ['Pending', 'Worked', 'Mixed', 'Failed', 'Launched'];
+const LAYER = { private: 'Private, only you', team: 'Team', public: 'Public' };
+
+class Component extends DCLogic {
+constructor(props) {
+super(props);
+this.state = { items: SEED.slice(), filter: 'All', fUse: '', fModel: 'hwsw', fWhy: '', fOutcome: 'Pending', fResult: '', fDate: '' };
+}
+renderVals() {
+const s = this.state;
+const nameOf = (id) => { const m = MODELS.find((x) => x.id === id); return m ? m.name : id; };
+const items = s.items;
+const count = (o) => items.filter((d) => d.outcome === o).length;
+const shown = s.filter === 'All' ? items : items.filter((d) => d.outcome === s.filter);
+const filters = ['All'].concat(OUTCOMES).map((f) => ({
+label: f === 'Launched' ? 'In market' : f, pressed: s.filter === f,
+bg: s.filter === f ? '#14202B' : '#F3F4EF', fg: s.filter === f ? '#F3F4EF' : '#14202B',
+pick: () => this.setState({ filter: f })
+}));
+const rows = shown.map((d) => ({
+useCase: d.useCase, model: nameOf(d.model), why: d.why, result: d.result || 'Not recorded yet.', outcome: d.outcome === 'Launched' ? 'In market' : d.outcome,
+chipCls: d.outcome === 'Failed' ? 'bad' : (d.outcome === 'Pending' ? 'off' : ''), date: d.date, layerLabel: LAYER[d.layer],
+cls: d.layer === 'private' ? 'l-private' : (d.layer === 'team' ? 'l-team' : '')
+}));
+const rollup = MODELS.filter((m) => items.some((d) => d.model === m.id)).map((m) => {
+const mine = items.filter((d) => d.model === m.id);
+const c = (o) => mine.filter((d) => d.outcome === o).length;
+return { name: m.name, text: c('Worked') + ' worked, ' + c('Failed') + ' failed, ' + (mine.length - c('Worked') - c('Failed')) + ' other' };
+});
+const cannotAdd = s.fUse.trim() === '' || s.fWhy.trim() === '';
+return {
+total: items.length, nWorked: count('Worked'), nFailed: count('Failed'), nLaunched: count('Launched'), nPending: count('Pending'),
+filters, rows, noRows: rows.length === 0, rollup,
+modelOpts: MODELS.map((m) => ({ id: m.id, name: m.name })),
+outcomeOpts: OUTCOMES.map((v) => ({ v })),
+fUse: s.fUse, fModel: s.fModel, fWhy: s.fWhy, fOutcome: s.fOutcome, fResult: s.fResult, fDate: s.fDate,
+setUse: (e) => this.setState({ fUse: e.target.value }),
+setModel: (e) => this.setState({ fModel: e.target.value }),
+setWhy: (e) => this.setState({ fWhy: e.target.value }),
+setOutcome: (e) => this.setState({ fOutcome: e.target.value }),
+setResult: (e) => this.setState({ fResult: e.target.value }),
+setDate: (e) => this.setState({ fDate: e.target.value }),
+cannotAdd,
+noSubmit: (e) => { if (e && e.preventDefault) e.preventDefault(); },
+addDecision: () => {
+const d = { id: 'n' + (s.items.length + 1), useCase: s.fUse.trim(), model: s.fModel, why: s.fWhy.trim(), outcome: s.fOutcome, result: s.fResult.trim(), date: s.fDate.trim() || 'Not dated', layer: 'private' };
+this.setState({ items: [d].concat(s.items), fUse: '', fWhy: '', fResult: '', fDate: '', fOutcome: 'Pending' });
+}
+};
+}
+}
+</script>
+</body>
+</html>

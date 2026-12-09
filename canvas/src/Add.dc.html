@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Add a model</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<!--FONTS-->
+<style>
+/*BASE*/
+.opt{display:flex;align-items:center;gap:10px;padding:4px 0;font-size:15px}
+.opt input{width:18px;height:18px;margin:0;accent-color:#14202B;flex:0 0 18px}
+.priv-sample{display:inline-block;width:7px;height:16px;background:repeating-linear-gradient(180deg,#2F8F46 0 8px,#E3C400 8px 16px)}
+.team-sample{display:inline-block;width:7px;height:16px;background:#1C5CA8}
+</style>
+</helmet>
+<div style="min-height:2300px;background:#E6E9E3">
+
+<!--NAV:add-->
+
+<div style="max-width:1280px;margin:0 auto;padding:48px 40px 80px;display:flex;flex-wrap:wrap;gap:48px;align-items:flex-start">
+
+<div style="flex:1 1 620px;max-width:820px;min-width:0;display:flex;flex-direction:column;gap:32px">
+
+<div style="display:flex;flex-direction:column;gap:14px">
+<h1 class="disp" style="font-size:44px;line-height:1.04">Add a model</h1>
+<p class="serif" style="font-size:21px;line-height:1.5;max-width:640px">Give a company name, a website, or a description in your own words. The library compares it by who pays, who is paid, what triggers payment, how often, and who owns the hardware. It only adds what is missing.</p>
+</div>
+
+<div style="display:flex;flex-wrap:wrap;gap:0" aria-label="Progress">
+<sc-for list="{{steps}}" as="s" hint-placeholder-count="3">
+<div style="flex:1 1 180px;display:flex;align-items:center;gap:10px;padding:10px 0;border-top:3px solid {{s.rule}};color:{{s.color}}">
+<span style="flex:0 0 26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;background:{{s.bg}};color:{{s.fg}};border:1.5px solid {{s.rule}}">{{s.n}}</span>
+<span style="font-weight:{{s.weight}}">{{s.label}}</span>
+</div>
+</sc-for>
+</div>
+
+<div style="background:#F3F4EF;border:1.5px solid #14202B;padding:24px 28px 28px;display:flex;flex-direction:column;gap:18px">
+<div role="group" aria-label="What you are giving" style="display:flex;flex-wrap:wrap;gap:8px">
+<sc-for list="{{modes}}" as="m" hint-placeholder-count="3">
+<button type="button" class="pill" aria-pressed="{{m.pressed}}" onClick="{{m.pick}}" style="background:{{m.bg}};color:{{m.fg}}">{{m.label}}</button>
+</sc-for>
+</div>
+
+<sc-if value="{{modeIsName}}" hint-placeholder-val="{{ true }}">
+<div class="fld"><label for="add-name">Company name</label><input type="text" id="add-name" value="{{value}}" onChange="{{setValue}}" placeholder="For example, a company you saw at a trade fair"></div>
+</sc-if>
+<sc-if value="{{modeIsLink}}" hint-placeholder-val="{{ false }}">
+<div class="fld"><label for="add-link">Website link</label><input type="text" id="add-link" value="{{value}}" onChange="{{setValue}}" placeholder="https://"></div>
+</sc-if>
+<sc-if value="{{modeIsText}}" hint-placeholder-val="{{ false }}">
+<div class="fld"><label for="add-text">Describe the model</label><textarea id="add-text" rows="5" value="{{value}}" onChange="{{setValue}}" placeholder="Who pays whom, for what, and how often. Who owns the hardware."></textarea></div>
+</sc-if>
+
+<div style="display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center">
+<button type="button" class="btn" disabled="{{isEmpty}}" onClick="{{check}}">Check the library</button>
+<button type="button" onClick="{{useExample}}" style="font:inherit;font-size:15px;background:none;border:0;padding:8px 2px;text-decoration:underline;text-underline-offset:4px;cursor:pointer;color:#14202B">Fill in an example</button>
+</div>
+</div>
+
+<sc-if value="{{isFound}}" hint-placeholder-val="{{ false }}">
+<div style="background:#F3F4EF;border:1.5px solid #14202B;padding:24px 28px 28px;display:flex;flex-direction:column;gap:16px" aria-live="polite">
+<h2 class="disp" style="font-size:24px">{{foundTitle}}</h2>
+<p class="serif" style="font-size:19px;line-height:1.5">{{foundLine}}</p>
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px;padding:16px 18px;background:#FBFBF8;border:1px solid #C5CBC4">
+<div style="flex:1 1 260px;display:flex;flex-direction:column;gap:4px"><b style="font-size:18px">{{hitName}}</b><span style="font-size:14px;color:#54606D">Evidence: {{hitEvidence}}. {{hitWhy}}</span></div>
+<a href="Entry.dc.html" class="btn" style="text-align:center">Open entry</a>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:12px 16px">
+<a href="Entry.dc.html" class="btn alt" style="text-align:center">Add a case to this entry</a>
+<button type="button" class="btn alt" onClick="{{addAsNew}}">{{newBtnLabel}}</button>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{isNeeds}}" hint-placeholder-val="{{ false }}">
+<div style="background:#F3F4EF;border:1.5px solid #14202B;padding:24px 28px 28px;display:flex;flex-direction:column;gap:16px" aria-live="polite">
+<h2 class="disp" style="font-size:24px">Not enough to go on</h2>
+<p class="serif" style="font-size:19px;line-height:1.5">This name is not in the library, and a name alone does not say how the company earns money. Give a website link or describe the model.</p>
+<div style="display:flex;flex-wrap:wrap;gap:12px 16px">
+<button type="button" class="btn" onClick="{{goLink}}">Add a website link</button>
+<button type="button" class="btn alt" onClick="{{goText}}">Describe the model</button>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{isNew}}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:20px" aria-live="polite">
+<div style="display:flex;flex-direction:column;gap:12px">
+<h2 class="disp" style="font-size:24px">Not in the library yet</h2>
+<p class="serif" style="font-size:19px;line-height:1.5">Checked all {{libCount}} entries on the five mechanism facts. The two closest are below. Review the draft and add it.</p>
+<div style="display:flex;flex-direction:column">
+<sc-for list="{{closest}}" as="c" hint-placeholder-count="2">
+<div style="display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-top:1px solid #C5CBC4"><span>{{c.name}}</span><span style="color:#54606D;font-size:14px">{{c.overlap}}</span></div>
+</sc-for>
+<div style="border-top:1px solid #C5CBC4"></div>
+</div>
+</div>
+
+<form onSubmit="{{noSubmit}}" style="background:#F3F4EF;border:2px dashed #14202B;padding:24px 28px 28px;display:flex;flex-direction:column;gap:22px">
+<div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 20px;align-items:baseline">
+<h3 class="disp" style="font-size:19px">Draft entry</h3>
+<span style="font-size:14px;color:#54606D">Not saved yet</span>
+</div>
+<div class="fld"><label for="draft-name">Name of the model</label><input type="text" id="draft-name" value="{{dName}}" onChange="{{setName}}"></div>
+<div class="fld"><label for="draft-summary">What it is, in one or two sentences</label><textarea id="draft-summary" rows="3" value="{{dSummary}}" onChange="{{setSummary}}" placeholder="Who pays whom, and for what."></textarea></div>
+
+<fieldset style="border:0;margin:0;padding:0" class="fld">
+<legend>The five mechanism facts</legend>
+<span style="font-size:14px;color:#54606D">Leave Not stated where you do not know. A reviewer sees which facts are open.</span>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;padding-top:6px">
+<sc-for list="{{factFields}}" as="f" hint-placeholder-count="5">
+<div class="fld"><label for="{{f.id}}" style="font-weight:600">{{f.label}}</label><input type="text" id="{{f.id}}" value="{{f.value}}" onChange="{{f.onChange}}"></div>
+</sc-for>
+</div>
+</fieldset>
+
+<fieldset style="border:0;margin:0;padding:0" class="fld">
+<legend>Sector</legend>
+<div style="display:flex;flex-wrap:wrap;gap:4px 28px">
+<sc-for list="{{sectorOpts}}" as="o" hint-placeholder-count="9">
+<label class="opt"><input type="checkbox" id="{{o.id}}" checked="{{o.checked}}" onChange="{{o.toggle}}">{{o.label}}</label>
+</sc-for>
+</div>
+</fieldset>
+
+<div class="fld">
+<label for="draft-stream">Where the value comes from</label>
+<select id="draft-stream" value="{{stream}}" onChange="{{setStream}}">
+<sc-for list="{{streamOpts}}" as="o" hint-placeholder-count="8"><option value="{{o.value}}">{{o.value}}</option></sc-for>
+</select>
+</div>
+
+<div class="fld">
+<span style="font-weight:700;font-size:15px">Flows found</span>
+<div style="display:flex;flex-direction:column">
+<sc-for list="{{flows}}" as="f" hint-placeholder-count="2">
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:10px 0;border-top:1px solid #C5CBC4">
+<svg aria-hidden="true" width="44" height="8"><line x1="0" y1="4" x2="44" y2="4" stroke="{{f.color}}" stroke-width="{{f.sw}}" stroke-dasharray="{{f.dash}}"/></svg>
+<span style="flex:1 1 280px">{{f.text}}</span>
+<span style="font-size:14px;color:#54606D">{{f.kind}}</span>
+</div>
+</sc-for>
+</div>
+<span style="font-size:14px;color:#54606D">You can redraw the flows on the entry after adding it.</span>
+</div>
+
+<fieldset style="border:0;margin:0;padding:0" class="fld">
+<legend>It involves</legend>
+<div style="display:flex;flex-wrap:wrap;gap:4px 28px">
+<sc-for list="{{involves}}" as="i" hint-placeholder-count="4">
+<label class="opt"><input type="checkbox" id="{{i.id}}" checked="{{i.checked}}" onChange="{{i.toggle}}">{{i.label}}</label>
+</sc-for>
+</div>
+</fieldset>
+
+<fieldset style="border:0;margin:0;padding:0" class="fld">
+<legend>How well is it proven</legend>
+<div style="display:flex;flex-wrap:wrap;gap:4px 28px">
+<sc-for list="{{evidences}}" as="o" hint-placeholder-count="5">
+<label class="opt" style="opacity:{{o.opacity}}"><input type="radio" name="evidence" id="{{o.id}}" checked="{{o.checked}}" disabled="{{o.disabled}}" onChange="{{o.pick}}"><span class="ev {{o.cls}}" aria-hidden="true"></span>{{o.label}}</label>
+</sc-for>
+</div>
+<span style="font-size:14px;color:#54606D">{{evidenceHint}}</span>
+</fieldset>
+
+<fieldset style="border:0;margin:0;padding:0" class="fld">
+<legend>Who can see it</legend>
+<label class="opt"><input type="radio" name="layer" id="layer-private" checked="{{layerPrivate}}" onChange="{{pickPrivate}}"><span class="priv-sample" aria-hidden="true"></span>Private, only you</label>
+<label class="opt"><input type="radio" name="layer" id="layer-team" checked="{{layerTeam}}" onChange="{{pickTeam}}"><span class="team-sample" aria-hidden="true"></span>Team, after a reviewer approves it</label>
+<label class="opt"><input type="radio" name="layer" id="layer-public" checked="{{layerPublic}}" onChange="{{pickPublic}}">Public, with a source, after a reviewer approves it</label>
+<sc-if value="{{publicNoSource}}" hint-placeholder-val="{{ false }}"><span role="alert" style="font-size:14px;color:#8A4616">A public entry needs a source. Add a website link, or choose private or team.</span></sc-if>
+</fieldset>
+
+<div class="fld">
+<span style="font-weight:700;font-size:15px">Source</span>
+<span style="font-size:15px;color:#54606D">{{sourceLine}}</span>
+</div>
+
+<sc-if value="{{hasOpenFacts}}" hint-placeholder-val="{{ false }}"><span style="font-size:14px;color:#54606D">{{openFactsLine}}</span></sc-if>
+<sc-if value="{{needSector}}" hint-placeholder-val="{{ false }}"><span role="alert" style="font-size:14px;color:#8A4616">Pick at least one sector.</span></sc-if>
+
+<sc-if value="{{isDup}}" hint-placeholder-val="{{ false }}">
+<div role="alert" style="display:flex;flex-direction:column;gap:10px;padding:14px 16px;background:#FBFBF8;border:1.5px solid #14202B">
+<b>This looks like {{dupName}}, which is already in the library.</b>
+<span style="font-size:15px;color:#54606D">Nothing was added. Open the existing entry, or add this as a separate model if it really differs.</span>
+<div style="display:flex;flex-wrap:wrap;gap:10px 14px">
+<a href="Entry.dc.html" class="btn alt" style="text-align:center">Open {{dupName}}</a>
+<button type="button" class="btn alt" onClick="{{force}}">Add anyway</button>
+</div>
+</div>
+</sc-if>
+
+<div style="display:flex;flex-wrap:wrap;gap:12px 16px">
+<button type="button" class="btn" disabled="{{addBlocked}}" onClick="{{add}}">{{addLabel}}</button>
+<button type="button" class="btn alt" onClick="{{reset}}">Discard draft</button>
+</div>
+</form>
+</div>
+</sc-if>
+
+<sc-if value="{{isAdded}}" hint-placeholder-val="{{ false }}">
+<div style="background:#F3F4EF;border:1.5px solid #14202B;padding:24px 28px 28px;display:flex;flex-direction:column;gap:16px" aria-live="polite">
+<h2 class="disp" style="font-size:24px">{{addedTitle}}</h2>
+<p class="serif" style="font-size:19px;line-height:1.5">{{addedLine}}</p>
+<div style="display:flex;flex-wrap:wrap;gap:12px 16px">
+<sc-if value="{{wasSubmitted}}" hint-placeholder-val="{{ false }}"><a href="Review.dc.html" class="btn" style="text-align:center">See the review queue</a></sc-if>
+<sc-if value="{{wasPrivate}}" hint-placeholder-val="{{ true }}"><a href="Entry.dc.html" class="btn" style="text-align:center">Open the entry</a></sc-if>
+<a href="Main.dc.html" class="btn alt" style="text-align:center">See the catalogue</a>
+<button type="button" class="btn alt" onClick="{{reset}}">Add another</button>
+</div>
+</div>
+</sc-if>
+
+</div>
+
+<div style="flex:1 1 260px;max-width:320px;display:flex;flex-direction:column;gap:24px">
+<div style="display:flex;flex-direction:column">
+<h2 class="disp" style="font-size:20px;padding-bottom:12px">What the check covers</h2>
+<p style="padding:10px 0;border-top:1px solid #C5CBC4;font-size:15px">Names and descriptions of every entry you are allowed to see.</p>
+<p style="padding:10px 0;border-top:1px solid #C5CBC4;font-size:15px">The five mechanism facts: who pays, who is paid, what triggers payment, how often, who owns the hardware.</p>
+<p style="padding:10px 0;border-top:1px solid #C5CBC4;border-bottom:1px solid #C5CBC4;font-size:15px">Companies you give as a name or a link are matched by the model they use, not by their brand.</p>
+</div>
+<div style="display:flex;flex-direction:column;gap:8px;padding:16px;background:#F3F4EF;border:1px solid #C5CBC4;font-size:14px">
+<b>Starting evidence</b>
+<span style="color:#54606D">A name or a website starts as Assumed. A description in your own words starts as Guessed. Proven cannot be picked here: it is earned on the entry, with two independent sources or a first-hand account plus a reviewer sign-off.</span>
+</div>
+<div style="display:flex;flex-direction:column;gap:8px;padding:16px;background:#F3F4EF;border:1px solid #C5CBC4;font-size:14px">
+<b>What happens after you add it</b>
+<span style="color:#54606D">Private entries are added at once. Team and public entries go to the review queue and stay private until a reviewer approves them.</span>
+</div>
+</div>
+
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1360,"height":2300}}'>
+const LIB = /*DATA:transplant*/null;
+const META = /*DATA:META*/null;
+const KW = {
+rent: ['rental', 'rent ', 'lease'],
+save: ['savings share', 'esco', 'share of savings'],
+comm: ['commission', 'retailer', 'telco'],
+rev: ['revenue share', 'bundle'],
+flex: ['flexibility', 'virtual power', 'pooling'],
+host: ['wemolo', 'charging', 'parking'],
+data: ['data resale', 'sell data'],
+hwsw: ['hardware sale', 'yearly software', 'saas']
+};
+const EXAMPLES = {
+name: 'Wemolo',
+link: 'https://example-heat.com/pricing',
+text: 'A heat pump installer sells comfort by the month. The customer pays a flat monthly price for a warm home, and the installer owns, installs and services the heat pump for 12 years.'
+};
+const FACT_KEYS = [['payer', 'Who pays'], ['payee', 'Who is paid'], ['trigger', 'What triggers payment'], ['cadence', 'How often'], ['owner', 'Who owns the hardware']];
+const slug = (t) => t.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+const NOT = 'Not stated';
+
+function detectFacts(t) {
+const f = { payer: NOT, payee: NOT, trigger: NOT, cadence: NOT, owner: NOT };
+if (/customer pays/.test(t)) f.payer = 'Customer';
+if (/(installer|provider|operator)/.test(t)) f.payee = /installer/.test(t) ? 'Installer' : 'Provider';
+if (/monthly|by the month/.test(t)) f.cadence = 'Monthly';
+else if (/(yearly|annual)/.test(t)) f.cadence = 'Yearly';
+else if (/per use|per charge|usage/.test(t)) f.cadence = 'Per use';
+if (/(installer|provider|operator)[^.]*\bowns\b|\bowns\b[^.]*heat pump/.test(t)) f.owner = 'Provider keeps ownership';
+return f;
+}
+
+class Component extends DCLogic {
+constructor(props) {
+super(props);
+this.state = { mode: 'name', value: '', phase: 'input', hit: null, hitWord: '', dName: '', dSummary: '', inv: { hw: false, sw: false, site: false, ppl: false }, sectors: {}, stream: 'Saved energy', facts: { payer: NOT, payee: NOT, trigger: NOT, cadence: NOT, owner: NOT }, evidence: 'Assumed', layer: 'private', variant: false, dupId: null };
+}
+renderVals() {
+const s = this.state;
+const modeLabels = [['name', 'Company name'], ['link', 'Website link'], ['text', 'Describe a model']];
+const reset = () => this.setState({ phase: 'input', value: '', hit: null });
+const find = (v) => {
+const t = ' ' + v.toLowerCase() + ' ';
+for (const m of LIB) for (const k of (KW[m.id] || [])) if (t.indexOf(k) >= 0) return { id: m.id, word: k.trim() };
+return null;
+};
+const startDraft = () => {
+const v = s.value.trim();
+const t = v.toLowerCase();
+const isText = s.mode === 'text';
+const monthly = t.indexOf('monthly') >= 0 || t.indexOf('by the month') >= 0;
+const sec = {};
+if (/(heat|boiler)/.test(t)) sec['Heating'] = true;
+if (/(charg|parking|wallbox)/.test(t)) sec['EV charging'] = true;
+if (/(pv|solar|battery|storage)/.test(t)) sec['PV and storage'] = true;
+if (/tariff/.test(t)) sec['Retail supply and tariffs'] = true;
+if (/meter/.test(t)) sec['Metering'] = true;
+this.setState({
+phase: 'new',
+dName: isText ? (monthly ? 'Comfort as a monthly service' : v.slice(0, 48)) : v.replace(/^https?:\/\//, '').slice(0, 48),
+dSummary: isText ? v.slice(0, 260) : '',
+inv: {
+hw: /(heat pump|hardware|device|install|box|charger)/.test(t),
+sw: /(software|app|platform|cloud|subscription)/.test(t),
+site: /(site|building|parking|home)/.test(t),
+ppl: /(install|partner|service)/.test(t)
+},
+sectors: sec, stream: /(saving|comfort|warm)/.test(t) ? (/comfort|warm/.test(t) ? 'Service or comfort' : 'Saved energy') : 'Saved energy',
+facts: detectFacts(t),
+evidence: isText ? 'Guessed' : 'Assumed',
+layer: s.mode === 'link' ? 'team' : 'private',
+dupId: null
+});
+};
+const check = () => {
+const h = find(s.value);
+const tl = s.value.toLowerCase();
+if (h) this.setState({ phase: 'found', hit: h.id, hitWord: h.word, variant: false });
+else if (s.mode === 'text' && tl.indexOf('monthly') >= 0 && tl.indexOf('own') >= 0) this.setState({ phase: 'found', hit: 'rent', hitWord: 'monthly', variant: true });
+else if (s.mode === 'name') this.setState({ phase: 'needs' });
+else startDraft();
+};
+const modes = modeLabels.map(([id, label]) => ({
+label, pressed: s.mode === id,
+bg: s.mode === id ? '#14202B' : '#F3F4EF', fg: s.mode === id ? '#F3F4EF' : '#14202B',
+pick: () => this.setState({ mode: id, value: '', phase: 'input' })
+}));
+const stepNo = s.phase === 'input' ? 1 : (s.phase === 'added' ? 3 : 2);
+const stepDone = s.phase === 'added' ? 3 : stepNo - 1;
+const steps = ['Give it', 'Library check', 'Add if missing'].map((label, i) => {
+const n = i + 1, done = n <= stepDone, cur = n === stepNo && s.phase !== 'added';
+return { n: done ? '✓' : String(n), label, weight: cur ? 700 : 500, rule: (done || cur) ? '#14202B' : '#C5CBC4',
+bg: done ? '#14202B' : '#E6E9E3', fg: done ? '#F3F4EF' : '#14202B', color: (done || cur) ? '#14202B' : '#54606D' };
+});
+const hit = s.hit ? LIB.find((m) => m.id === s.hit) : null;
+const t = s.value.toLowerCase();
+const flows = t.indexOf('monthly') >= 0 && s.mode === 'text'
+? [{ color: '#8A4616', sw: 3, dash: '', text: 'Customer pays the provider a flat monthly price', kind: 'Money' },
+{ color: '#14202B', sw: 1.5, dash: '', text: 'Provider installs and services the heat pump', kind: 'Work' }]
+: [{ color: '#8A4616', sw: 3, dash: '', text: 'Customer pays the provider [set after adding]', kind: 'Money' }];
+const invDefs = [['hw', 'Hardware'], ['sw', 'Software'], ['site', 'Sites'], ['ppl', 'People']];
+const involves = invDefs.map(([k, label]) => ({
+id: 'inv-' + k, label, checked: s.inv[k],
+toggle: () => this.setState({ inv: Object.assign({}, s.inv, { [k]: !s.inv[k] }) })
+}));
+const evDefs = ['Proven', 'Contested', 'Failed', 'Assumed', 'Guessed'];
+const evidences = evDefs.map((label) => ({
+id: 'ev-' + label.toLowerCase(), label, cls: label.toLowerCase(), checked: s.evidence === label,
+disabled: label === 'Proven', opacity: label === 'Proven' ? 0.5 : 1,
+pick: () => this.setState({ evidence: label })
+}));
+const factFields = FACT_KEYS.map(([k, label]) => ({
+id: 'fact-' + k, label, value: s.facts[k],
+onChange: (e) => this.setState({ facts: Object.assign({}, s.facts, { [k]: e.target.value }) })
+}));
+const sectorOpts = META.sectors.map((x) => ({
+id: 'sec-' + slug(x), label: x, checked: !!s.sectors[x],
+toggle: () => this.setState({ sectors: Object.assign({}, s.sectors, { [x]: !s.sectors[x] }) })
+}));
+const streamOpts = META.valueStreams.map((x) => ({ value: x }));
+
+const same = (a, b) => a.trim().toLowerCase() === b.trim().toLowerCase();
+const closest = LIB.map((m) => {
+const n = FACT_KEYS.filter(([k]) => s.facts[k] !== NOT && same(s.facts[k], m.facts[k])).length;
+return { name: m.name, n };
+}).sort((a, b) => b.n - a.n).slice(0, 2).map((c) => ({ name: c.name, overlap: c.n + ' of 5 facts the same' }));
+
+const openFacts = FACT_KEYS.filter(([k]) => s.facts[k] === NOT || s.facts[k].trim() === '').length;
+const sectorCount = Object.keys(s.sectors).filter((k) => s.sectors[k]).length;
+const publicNoSource = s.layer === 'public' && s.mode !== 'link';
+const layerWord = s.layer === 'private' ? 'private, only you can see it' : (s.layer === 'team' ? 'for the team' : 'public');
+const submitted = s.layer !== 'private';
+return {
+modes, steps, value: s.value,
+modeIsName: s.mode === 'name', modeIsLink: s.mode === 'link', modeIsText: s.mode === 'text',
+setValue: (e) => this.setState({ value: e.target.value }),
+isEmpty: s.value.trim() === '',
+check, useExample: () => this.setState({ value: EXAMPLES[s.mode], phase: 'input' }),
+isFound: s.phase === 'found', isNeeds: s.phase === 'needs', isNew: s.phase === 'new' || s.phase === 'dup', isDup: s.phase === 'dup', isAdded: s.phase === 'added',
+hitName: hit ? hit.name : '', hitEvidence: hit ? hit.evidence : '',
+hitWhy: s.variant ? 'Same payer and rhythm, but the trigger differs.' : 'Matched on the word “' + s.hitWord + '” in what you gave.',
+foundTitle: s.variant ? 'Close to an existing model' : 'Already in the library',
+foundLine: s.variant ? 'Same family as this entry, but it differs on at least one point. Nothing was added.' : 'This matches an entry you have. Nothing was added.',
+newBtnLabel: s.variant ? 'Add as a new model' : 'This is different, add as a new model',
+goLink: () => this.setState({ mode: 'link', value: '', phase: 'input' }),
+goText: () => this.setState({ mode: 'text', value: '', phase: 'input' }),
+libCount: LIB.length, closest,
+dupName: s.dupId ? LIB.find((m) => m.id === s.dupId).name : '',
+publicNoSource,
+needSector: sectorCount === 0,
+hasOpenFacts: openFacts > 0, openFactsLine: openFacts + ' of 5 mechanism facts are still open. A reviewer may return the entry for them.',
+addBlocked: s.dName.trim() === '' || publicNoSource || sectorCount === 0,
+addLabel: submitted ? 'Submit for review' : 'Add to catalogue',
+force: () => this.setState({ phase: 'added', dupId: null }),
+addAsNew: startDraft,
+dName: s.dName, dSummary: s.dSummary,
+setName: (e) => this.setState({ dName: e.target.value }),
+setSummary: (e) => this.setState({ dSummary: e.target.value }),
+flows, involves, evidences, factFields, sectorOpts, streamOpts,
+stream: s.stream, setStream: (e) => this.setState({ stream: e.target.value }),
+evidenceHint: 'Starts as ' + (s.mode === 'text' ? 'Guessed, because it comes from a description.' : 'Assumed, because it comes from public information.') + ' Proven is earned on the entry, not picked here.',
+layerPublic: s.layer === 'public', layerTeam: s.layer === 'team', layerPrivate: s.layer === 'private',
+pickPublic: () => this.setState({ layer: 'public' }),
+pickTeam: () => this.setState({ layer: 'team' }),
+pickPrivate: () => this.setState({ layer: 'private' }),
+sourceLine: s.mode === 'link' ? s.value.trim() : (s.mode === 'name' ? 'Company name: ' + s.value.trim() + '. No link yet.' : 'Your own description. No link yet.'),
+noSubmit: (e) => { if (e && e.preventDefault) e.preventDefault(); },
+add: () => {
+const key = s.dName.trim().toLowerCase();
+const dup = LIB.find((m) => m.name.toLowerCase() === key);
+if (dup) this.setState({ phase: 'dup', dupId: dup.id });
+else this.setState({ phase: 'added' });
+},
+reset,
+wasSubmitted: submitted, wasPrivate: !submitted,
+addedTitle: submitted ? 'Submitted for review' : 'Added to the catalogue',
+addedLine: submitted
+? '“' + s.dName.trim() + '” is in the review queue as ' + s.evidence + ', requested for ' + layerWord + '. It stays private until a reviewer approves it.'
+: '“' + s.dName.trim() + '” is in the catalogue as ' + s.evidence + ', ' + layerWord + '.'
+};
+}
+}
+</script>
+</body>
+</html>

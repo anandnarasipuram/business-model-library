@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Match a use case</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<!--FONTS-->
+<style>
+/*BASE*/
+.match{display:flex;flex-direction:column;gap:10px;padding:16px 18px 16px 24px;background:#F3F4EF;border:1px solid #C5CBC4}
+a.match:hover{background:#FBFBF8;border-color:#14202B}
+.match.top{border:1.5px solid #14202B;background:#FBFBF8}
+.seg{display:flex;gap:3px}
+.seg i{display:block;width:18px;height:8px;background:#C5CBC4}
+.seg i.on{background:#14202B}
+.parts{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:6px}
+.part{display:flex;flex-direction:column;gap:2px;padding:6px 8px;border:1px solid #C5CBC4;background:#F3F4EF;font-size:13px}
+.par{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;padding:12px 0;border-top:1px solid #C5CBC4}
+.par label{flex:1 1 180px;font-size:15px}
+.par output{flex:0 0 84px;text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.par input[type=range]{flex:1 1 100%;margin:0;accent-color:#8A4616;height:28px}
+.par .hint{flex:1 1 100%;font-size:13px;color:#54606D}
+.stat{flex:1 1 150px;display:flex;flex-direction:column;gap:2px;padding-top:12px;border-top:1.5px solid #14202B}
+</style>
+</helmet>
+<div style="min-height:1800px;background:#E6E9E3">
+
+<!--NAV:match-->
+
+<div style="max-width:1280px;margin:0 auto;padding:48px 40px 80px;display:flex;flex-wrap:wrap;gap:48px;align-items:flex-start">
+
+<div style="flex:1 1 400px;max-width:480px;display:flex;flex-direction:column;gap:24px">
+<h1 class="disp" style="font-size:40px;line-height:1.05">Match a use case</h1>
+<div class="fld">
+<label for="usecase">Customer and need</label>
+<textarea id="usecase" rows="5" value="{{usecase}}" onChange="{{setUsecase}}" style="line-height:1.45;border:1.5px solid #14202B"></textarea>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:16px">
+<div class="fld" style="flex:1 1 200px">
+<label for="role">I work as</label>
+<select id="role" value="{{role}}" onChange="{{setRole}}">
+<sc-for list="{{roleOpts}}" as="o" hint-placeholder-count="4"><option value="{{o.value}}">{{o.value}}</option></sc-for>
+</select>
+</div>
+<div class="fld" style="flex:1 1 140px"><label for="country">Country</label><input type="text" id="country" value="Germany" readonly="readonly"></div>
+</div>
+<label class="chk" style="font-weight:600"><input type="checkbox" id="use-private" checked="{{usePrivate}}" onChange="{{togglePrivate}}">Use my private notes in matching</label>
+<p class="muted" style="font-size:14px;margin-top:-12px">Rules are checked for Germany only. Turn the private notes off to see what another PM would see.</p>
+
+<div style="display:flex;flex-direction:column;gap:12px">
+<h2 class="disp" style="font-size:20px">Closest models</h2>
+<p class="muted" style="font-size:14px">Fit is the sum of five checks, one point each: need, capital, context, who may run it, and track record.</p>
+<sc-for list="{{matches}}" as="r" hint-placeholder-count="4">
+<a class="match edge {{r.edge}} {{r.top}}" href="Entry.dc.html">
+<div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px"><b>{{r.name}}</b><span style="display:flex;align-items:center;gap:6px;font-size:13px;white-space:nowrap"><span class="ev {{r.evCls}}" aria-hidden="true"></span>{{r.evidence}}</span></div>
+<div style="display:flex;align-items:center;gap:10px;font-size:14px"><span class="seg" aria-hidden="true"><sc-for list="{{r.segs}}" as="g" hint-placeholder-count="5"><i class="{{g}}"></i></sc-for></span>Fit {{r.scoreText}} of 5</div>
+<div class="parts">
+<sc-for list="{{r.parts}}" as="p" hint-placeholder-count="5"><div class="part"><span class="muted">{{p.label}}</span><b>{{p.word}}</b></div></sc-for>
+</div>
+<sc-if value="{{r.hasWarn}}" hint-placeholder-val="{{ false }}"><p style="font-size:14px;font-weight:600">{{r.warn}}</p></sc-if>
+<p class="serif" style="font-size:17px;line-height:1.45">{{r.why}}</p>
+<sc-if value="{{r.usesPrivate}}" hint-placeholder-val="{{ false }}"><span class="muted" style="font-size:13px">Uses your private notes</span></sc-if>
+</a>
+</sc-for>
+<sc-if value="{{noMatches}}" hint-placeholder-val="{{ false }}"><p class="serif" style="font-size:18px">No model to show.</p></sc-if>
+</div>
+</div>
+
+<div style="flex:1 1 560px;min-width:0;background:#F3F4EF;border:1.5px solid #14202B;padding:28px 32px 32px;display:flex;flex-direction:column;gap:24px">
+<div style="display:flex;flex-direction:column;gap:6px">
+<h2 class="disp" style="font-size:22px">Hardware sale plus yearly software</h2>
+<p style="font-size:14px;color:#54606D">Provider view over five years. The inputs are illustrative. Replace them with your own. This dashboard covers one model; other models need their own calculator.</p>
+</div>
+
+<div style="display:flex;flex-direction:column;gap:4px">
+<div class="disp" style="font-size:44px;line-height:1.05;color:#8A4616" aria-live="polite">{{paybackText}}</div>
+<sc-if value="{{compare}}" hint-placeholder-val="{{ false }}"><div class="disp" style="font-size:24px;line-height:1.2;color:#14202B">Scenario B: {{paybackTextB}}</div></sc-if>
+<div style="display:flex;flex-wrap:wrap;gap:0 32px;padding-top:12px">
+<div class="stat"><span style="font-size:14px;color:#54606D">Cash after the install year</span><b style="font-size:20px;font-variant-numeric:tabular-nums">{{cashStart}}</b></div>
+<div class="stat"><span style="font-size:14px;color:#54606D">Cash after five years</span><b style="font-size:20px;font-variant-numeric:tabular-nums">{{cashEnd}}</b></div>
+<div class="stat"><span style="font-size:14px;color:#54606D">Devices still active in year 5</span><b style="font-size:20px;font-variant-numeric:tabular-nums">{{activeEnd}}</b></div>
+</div>
+</div>
+
+<div style="overflow-x:auto">
+<svg role="img" aria-label="Cumulative provider cash by year, from the install year to year 5" viewBox="0 0 640 262" style="width:100%;min-width:520px;height:auto;display:block">
+<sc-for list="{{grid}}" as="g" hint-placeholder-count="3">
+<line x1="56" x2="616" y1="{{g.y}}" y2="{{g.y}}" stroke="{{g.stroke}}" stroke-width="{{g.sw}}"></line>
+<text x="48" y="{{g.ty}}" text-anchor="end" fill="#54606D" font-size="12" font-family="Archivo, sans-serif">{{g.label}}</text>
+</sc-for>
+<polygon points="{{areaPts}}" fill="rgba(138,70,22,0.13)"></polygon>
+<sc-if value="{{hasPayback}}" hint-placeholder-val="{{ true }}">
+<line x1="{{pbX}}" x2="{{pbX}}" y1="24" y2="220" stroke="#14202B" stroke-width="1.5" stroke-dasharray="4 4"></line>
+<text x="{{pbX}}" y="16" text-anchor="middle" fill="#14202B" font-size="12" font-weight="700" font-family="Archivo, sans-serif">Payback</text>
+</sc-if>
+<sc-if value="{{compare}}" hint-placeholder-val="{{ false }}">
+<polyline points="{{linePtsB}}" fill="none" stroke="#14202B" stroke-width="2.5" stroke-dasharray="7 5" stroke-linejoin="round"></polyline>
+<text x="{{endX}}" y="{{endLabelYB}}" text-anchor="end" fill="#14202B" font-size="13" font-weight="700" font-family="Archivo, sans-serif">B {{cashEndB}}</text>
+</sc-if>
+<polyline points="{{linePts}}" fill="none" stroke="#8A4616" stroke-width="3" stroke-linejoin="round"></polyline>
+<sc-for list="{{dots}}" as="d" hint-placeholder-count="6">
+<circle cx="{{d.x}}" cy="{{d.y}}" r="{{d.r}}" fill="#8A4616" stroke="#F3F4EF" stroke-width="2"></circle>
+</sc-for>
+<text x="{{endX}}" y="{{endLabelY}}" text-anchor="end" fill="#8A4616" font-size="13" font-weight="700" font-family="Archivo, sans-serif">A {{cashEnd}}</text>
+<sc-for list="{{xt}}" as="t" hint-placeholder-count="6">
+<text x="{{t.x}}" y="248" text-anchor="middle" fill="#54606D" font-size="12" font-family="Archivo, sans-serif">{{t.label}}</text>
+</sc-for>
+</svg>
+</div>
+
+<label class="chk" style="font-weight:600"><input type="checkbox" id="compare" checked="{{compare}}" onChange="{{toggleCompare}}">Compare with scenario B (solid line is A, dashed is B)</label>
+
+<div style="display:flex;flex-direction:column">
+<h3 class="disp" style="font-size:17px;padding-bottom:8px">Parameters, scenario A</h3>
+<sc-for list="{{params}}" as="p" hint-placeholder-count="9">
+<div class="par">
+<label for="{{p.id}}">{{p.label}}</label>
+<output for="{{p.id}}">{{p.shown}}</output>
+<input type="range" id="{{p.id}}" min="{{p.min}}" max="{{p.max}}" step="{{p.step}}" value="{{p.value}}" onChange="{{p.onChange}}">
+<span class="hint">{{p.hint}}</span>
+</div>
+</sc-for>
+</div>
+
+<sc-if value="{{compare}}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column">
+<h3 class="disp" style="font-size:17px;padding-bottom:8px">Scenario B changes only these</h3>
+<sc-for list="{{paramsB}}" as="p" hint-placeholder-count="3">
+<div class="par">
+<label for="{{p.id}}">{{p.label}}</label>
+<output for="{{p.id}}">{{p.shown}}</output>
+<input type="range" id="{{p.id}}" min="{{p.min}}" max="{{p.max}}" step="{{p.step}}" value="{{p.value}}" onChange="{{p.onChange}}">
+</div>
+</sc-for>
+</div>
+</sc-if>
+
+<div style="display:flex;flex-wrap:wrap;gap:10px 14px;padding-top:4px">
+<a class="btn sm" href="Premortem.dc.html">Run a pre-mortem on this model</a>
+<a class="btn alt sm" href="Decisions.dc.html">Log a decision</a>
+</div>
+</div>
+
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1360,"height":1800}}'>
+const LIB = /*DATA:matcher*/null;
+const META = /*DATA:META*/null;
+const STATUS = { Permitted: 1, Conditional: 0.5, Unchecked: 0.5, Restricted: 0 };
+const STATUS_WORD = { Permitted: 'Permitted', Conditional: 'Conditional', Unchecked: 'Not checked', Restricted: 'Restricted' };
+const EV_SCORE = { Proven: 1, Contested: 0.5, Assumed: 0.5, Guessed: 0.25, Failed: 0 };
+const EV_RANK = { Proven: 0, Contested: 1, Assumed: 2, Guessed: 3, Failed: 4 };
+
+function signals(text) {
+const t = ' ' + text.toLowerCase() + ' ';
+const has = (re) => re.test(t);
+const wanted = [];
+if (has(/(saving|lower|cost|co2|energy bill|efficien)/)) wanted.push('Saved energy');
+if (has(/(flexib|grid|balanc|peak|demand response)/)) { wanted.push('Flexibility'); wanted.push('Grid capacity'); }
+if (has(/\b(ev|wallbox|charging|parking)\b/)) wanted.push('Energy sale');
+if (has(/\bdata\b/)) wanted.push('Data');
+if (has(/(subsid|funding|grant|bafa)/)) wanted.push('Subsidy or compliance');
+const contexts = [];
+if (has(/(housing|cooperative|multi-family|landlord|tenant|apartment)/)) contexts.push('housing');
+if (has(/(commercial|industrial|office|factory|hotel)/)) contexts.push('commercial');
+if (has(/\b(ev|wallbox|charging|parking)\b/)) contexts.push('ev');
+if (has(/(flexib|grid|balanc|demand response)/)) contexts.push('grid');
+return { noCapex: has(/(no upfront|without upfront|no capital|no capex|no investment|cannot pay|zero upfront)/), wanted, contexts };
+}
+
+function simulate(p) {
+const N = p.devices, r = p.renew / 100;
+const cum = [N * (p.price - p.hwcost - p.install - p.cac)];
+let active = N;
+for (let k = 1; k <= 5; k++) {
+active = N * Math.pow(r, k - 1);
+cum.push(cum[k - 1] + active * (p.fee - p.run - p.support));
+}
+let pb = null;
+if (cum[0] >= 0) pb = 0;
+else for (let k = 1; k <= 5; k++) {
+if (cum[k] >= 0) { pb = k - 1 + (-cum[k - 1]) / (cum[k] - cum[k - 1]); break; }
+}
+return { cum, active, pb };
+}
+const pbText = (pb) => (pb === null ? 'No payback within 5 years' : (pb === 0 ? 'Pays back at install' : 'Payback in year ' + pb.toFixed(1)));
+
+class Component extends DCLogic {
+constructor(props) {
+super(props);
+this.state = {
+usecase: 'Housing cooperative with 40 older multi-family buildings. Gas boilers, no budget for heat pumps yet, wants lower running and CO2 costs.',
+role: 'Independent provider', usePrivate: true, compare: false,
+devices: 400, price: 500, hwcost: 350, install: 250, cac: 60, fee: 90, run: 30, support: 10, renew: 90,
+bInstall: 200, bFee: 110, bRenew: 92
+};
+}
+renderVals() {
+const s = this.state;
+const sig = signals(s.usecase);
+const usePrivate = s.usePrivate;
+
+const scored = LIB.filter((m) => usePrivate || m.layer !== 'private').map((m) => {
+const need = sig.wanted.length === 0 ? 0.5 : (m.valueStreams.some((v) => sig.wanted.indexOf(v) >= 0) ? 1 : 0);
+let cap;
+const c = m.match.capex;
+if (sig.noCapex) cap = c === 'none' ? 1 : (c === 'n/a' ? 0.5 : 0);
+else cap = c === 'customer pays' ? 1 : 0.5;
+const ctx = sig.contexts.length === 0 ? 0.5 : (m.match.contexts.some((x) => sig.contexts.indexOf(x) >= 0) ? 1 : 0);
+let row = m.reg.rows.find((r) => r.actor === s.role);
+let status = row ? row.status : 'Unchecked';
+if (row && row.layer === 'private' && !usePrivate) status = 'Unchecked';
+const rule = STATUS[status];
+let rec, recWord;
+if (usePrivate || m.track.sources >= 2) { rec = EV_SCORE[m.evidence]; recWord = m.evidence; }
+else { rec = 0.5; recWord = 'Unsourced'; }
+const score = need + cap + ctx + rule + rec;
+const needWord = need === 1 ? 'Matches' : (need === 0.5 ? 'Unclear' : 'No match');
+const capWord = cap === 1 ? 'Fits' : (cap === 0.5 ? 'Partly' : 'Does not fit');
+const ctxWord = ctx === 1 ? 'Fits' : (ctx === 0.5 ? 'Unclear' : 'Other context');
+return { m, score, status, parts: [
+{ label: 'Need', word: needWord }, { label: 'Capital', word: capWord }, { label: 'Context', word: ctxWord },
+{ label: 'May run it', word: STATUS_WORD[status] }, { label: 'Record', word: recWord }
+] };
+});
+scored.sort((a, b) => (b.score - a.score) || (EV_RANK[a.m.evidence] - EV_RANK[b.m.evidence]));
+
+const matches = scored.slice(0, 5).map((x, i) => {
+const m = x.m;
+const filled = Math.round(x.score);
+const usesPrivate = usePrivate && (m.layer === 'private' || m.track.firstHand);
+const failedKnown = usePrivate && m.evidence === 'Failed' && !!m.scope;
+return {
+name: m.name, evidence: m.evidence, evCls: m.evidence.toLowerCase(),
+scoreText: (Math.round(x.score * 2) / 2).toFixed(1),
+segs: [1, 2, 3, 4, 5].map((n) => (n <= filled ? 'on' : '')),
+parts: x.parts, hasWarn: failedKnown, warn: failedKnown ? 'Failed before: ' + m.scope + '.' : '',
+why: m.evidence === 'Failed' ? m.breaks[0] : (m.works[0] + ' ' + (m.breaks[0] ? 'Watch for this: ' + m.breaks[0].charAt(0).toLowerCase() + m.breaks[0].slice(1) : '')),
+usesPrivate, edge: m.layer === 'private' ? 'l-private' : '', top: i === 0 ? 'top' : ''
+};
+});
+
+const A = { devices: s.devices, price: s.price, hwcost: s.hwcost, install: s.install, cac: s.cac, fee: s.fee, run: s.run, support: s.support, renew: s.renew };
+const B = Object.assign({}, A, { install: s.bInstall, fee: s.bFee, renew: s.bRenew });
+const ra = simulate(A), rb = simulate(B);
+const eur = (v) => (v < 0 ? '−' : '') + '€' + Math.round(Math.abs(v) / 1000) + 'k';
+
+const defs = [
+{ id: 'devices', label: 'Devices sold', min: 50, max: 2000, step: 50, fmt: (v) => String(v), hint: 'No range recorded yet.' },
+{ id: 'price', label: 'Device price to customer', min: 200, max: 1200, step: 10, fmt: (v) => '€' + v, hint: 'No range recorded yet.' },
+{ id: 'hwcost', label: 'Device cost to provider', min: 100, max: 800, step: 10, fmt: (v) => '€' + v, hint: 'No range recorded yet.' },
+{ id: 'install', label: 'Install cost per device', min: 50, max: 600, step: 10, fmt: (v) => '€' + v, hint: usePrivate ? 'Your case: 30 to 40 minutes per install. Private.' : 'No range recorded yet.' },
+{ id: 'cac', label: 'Sales cost per device', min: 0, max: 400, step: 10, fmt: (v) => '€' + v, hint: 'No range recorded yet.' },
+{ id: 'fee', label: 'Yearly software fee per device', min: 0, max: 300, step: 5, fmt: (v) => '€' + v, hint: 'No range recorded yet.' },
+{ id: 'run', label: 'Yearly platform cost per device', min: 0, max: 150, step: 5, fmt: (v) => '€' + v, hint: 'No range recorded yet.' },
+{ id: 'support', label: 'Yearly support cost per device', min: 0, max: 100, step: 5, fmt: (v) => '€' + v, hint: 'No range recorded yet.' },
+{ id: 'renew', label: 'Devices kept each year', min: 50, max: 100, step: 1, fmt: (v) => v + '%', hint: usePrivate ? 'Your case: 3 to 5 year contracts, renewed each year. Private.' : 'No range recorded yet.' }
+];
+const params = defs.map((d) => ({
+id: d.id, label: d.label, min: d.min, max: d.max, step: d.step, value: s[d.id], shown: d.fmt(s[d.id]), hint: d.hint,
+onChange: (e) => this.setState({ [d.id]: Number(e.target.value) })
+}));
+const defsB = [
+{ key: 'bInstall', id: 'b-install', label: 'B: install cost per device', min: 50, max: 600, step: 10, fmt: (v) => '€' + v },
+{ key: 'bFee', id: 'b-fee', label: 'B: yearly software fee per device', min: 0, max: 300, step: 5, fmt: (v) => '€' + v },
+{ key: 'bRenew', id: 'b-renew', label: 'B: devices kept each year', min: 50, max: 100, step: 1, fmt: (v) => v + '%' }
+];
+const paramsB = defsB.map((d) => ({
+id: d.id, label: d.label, min: d.min, max: d.max, step: d.step, value: s[d.key], shown: d.fmt(s[d.key]),
+onChange: (e) => this.setState({ [d.key]: Number(e.target.value) })
+}));
+
+const cumA = ra.cum, cumB = rb.cum;
+const all = s.compare ? cumA.concat(cumB) : cumA;
+const lo = Math.min(0, ...all), hi0 = Math.max(0, ...all);
+const hi = hi0 === lo ? lo + 1 : hi0 + (hi0 - lo) * 0.08;
+const X0 = 56, DX = 112, T = 24, H = 196;
+const X = (i) => X0 + i * DX;
+const Y = (v) => T + ((hi - v) / (hi - lo)) * H;
+const hasPayback = ra.pb !== null && ra.pb > 0;
+const ptsA = cumA.map((v, i) => X(i) + ',' + Y(v).toFixed(1));
+const ptsB = cumB.map((v, i) => X(i) + ',' + Y(v).toFixed(1));
+const zeroY = Y(0).toFixed(1);
+const gridVals = Array.from(new Set([hi0 === lo ? lo + 1 : hi0, 0, lo]));
+const grid = gridVals.map((v) => ({ y: Y(v).toFixed(1), ty: (Y(v) + 4).toFixed(1), label: eur(v), stroke: v === 0 ? '#14202B' : '#C5CBC4', sw: v === 0 ? 1.5 : 1 }));
+const dots = cumA.map((v, i) => ({ x: X(i), y: Y(v).toFixed(1), r: i === 5 ? 6 : 4 }));
+const xt = [{ x: X(0), label: 'Install' }].concat([1, 2, 3, 4, 5].map((k) => ({ x: X(k), label: 'Year ' + k })));
+
+return {
+usecase: s.usecase, setUsecase: (e) => this.setState({ usecase: e.target.value }),
+role: s.role, setRole: (e) => this.setState({ role: e.target.value }),
+roleOpts: META.actors.map((a) => ({ value: a })),
+usePrivate, togglePrivate: () => this.setState({ usePrivate: !s.usePrivate }),
+matches, noMatches: matches.length === 0,
+compare: s.compare, toggleCompare: () => this.setState({ compare: !s.compare }),
+params, paramsB,
+paybackText: pbText(ra.pb), paybackTextB: pbText(rb.pb), hasPayback,
+pbX: (hasPayback ? X(0) + ra.pb * DX : 0).toFixed(1),
+cashStart: eur(cumA[0]), cashEnd: eur(cumA[5]), cashEndB: eur(cumB[5]), activeEnd: String(Math.round(ra.active)),
+areaPts: ptsA.join(' ') + ' ' + X(5) + ',' + zeroY + ' ' + X(0) + ',' + zeroY,
+linePts: ptsA.join(' '), linePtsB: ptsB.join(' '), grid, dots, xt,
+endX: X(5) - 12, endLabelY: (Y(cumA[5]) - 14).toFixed(1), endLabelYB: (Y(cumB[5]) + 24).toFixed(1)
+};
+}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Use the library in Claude</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<!--FONTS-->
+<style>
+/*BASE*/
+pre{margin:0;padding:16px 18px;background:#14202B;color:#F3F4EF;font-family:'SFMono-Regular',Menlo,Consolas,monospace;font-size:14px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;user-select:all}
+code{font-family:'SFMono-Regular',Menlo,Consolas,monospace;font-size:14px;background:#F3F4EF;padding:1px 5px;border:1px solid #C5CBC4}
+.tool{display:flex;flex-wrap:wrap;gap:4px 24px;padding:14px 0;border-top:1px solid #C5CBC4;align-items:baseline}
+.step{display:flex;flex-direction:column;gap:10px;padding:20px 0;border-top:1px solid #C5CBC4}
+</style>
+</helmet>
+<div style="min-height:1900px;background:#E6E9E3">
+
+<!--NAV:connect-->
+
+<div style="max-width:1100px;margin:0 auto;padding:48px 40px 80px;display:flex;flex-direction:column;gap:48px">
+
+<div style="display:flex;flex-direction:column;gap:14px;max-width:820px">
+<h1 class="disp" style="font-size:44px;line-height:1.04">Use the library inside Claude</h1>
+<p class="serif" style="font-size:21px;line-height:1.5">The library also runs as a small server that Claude can call. A PM in any sector can ask a question in plain words, and Claude answers from the library, with the evidence level and the source attached. Private notes stay out unless you switch them on.</p>
+</div>
+
+<section style="display:flex;flex-direction:column">
+<h2 class="disp" style="font-size:24px;padding-bottom:12px">What Claude can do with it</h2>
+<div class="tool"><code style="flex:0 0 190px">search_models</code><span style="flex:1 1 360px">Find models by words, sector or minimum evidence. Ask: Which models work for a housing cooperative with no upfront budget?</span></div>
+<div class="tool"><code style="flex:0 0 190px">get_model</code><span style="flex:1 1 360px">Open one entry: the five mechanism facts, who may run it, cases, numbers and sources.</span></div>
+<div class="tool"><code style="flex:0 0 190px">check_model</code><span style="flex:1 1 360px">Compare a company name, a link text or a description with the library. Returns exists, variant, new or needs input.</span></div>
+<div class="tool"><code style="flex:0 0 190px">premortem</code><span style="flex:1 1 360px">List the ways a model failed before, with early warnings and questions to answer first. Real cases only.</span></div>
+<div class="tool"><code style="flex:0 0 190px">transplant</code><span style="flex:1 1 360px">Map a model from one sector to another. Curated pairs come back as Guessed. Other pairs return the five facts so Claude can reason, and say so.</span></div>
+<div class="tool" style="border-bottom:1px solid #C5CBC4"><code style="flex:0 0 190px">log_decision</code><span style="flex:1 1 360px">Write a decision to your own log file. It never changes the library.</span></div>
+</section>
+
+<section style="display:flex;flex-direction:column">
+<h2 class="disp" style="font-size:24px;padding-bottom:12px">Set it up</h2>
+<div class="step">
+<b>1. Install the one dependency</b>
+<pre>pip install mcp</pre>
+</div>
+<div class="step">
+<b>2. Put the files in one folder</b>
+<span class="muted" style="font-size:15px">library.json, bml_core.py, bml_mcp_server.py, bml_watch.py. Use the folder path in the next step.</span>
+</div>
+<div class="step">
+<b>3a. Add it to Claude Code</b>
+<pre>claude mcp add business-model-library -- python /path/to/bml_mcp_server.py</pre>
+</div>
+<div class="step">
+<b>3b. Or add it to the Claude desktop app</b>
+<span class="muted" style="font-size:15px">Open the app's MCP config file and add this block.</span>
+<pre>{
+  "mcpServers": {
+    "business-model-library": {
+      "command": "python",
+      "args": ["/path/to/bml_mcp_server.py"],
+      "env": { "BML_LIBRARY": "/path/to/library.json" }
+    }
+  }
+}</pre>
+</div>
+<div class="step" style="border-bottom:1px solid #C5CBC4">
+<b>4. Try it</b>
+<pre>List the business models in the library, grouped by sector.</pre>
+</div>
+</section>
+
+<section style="display:flex;flex-direction:column;gap:14px">
+<h2 class="disp" style="font-size:24px">What stays private</h2>
+<p class="serif" style="font-size:19px;line-height:1.5">By default the server leaves out every private entry, case, note and number, and the decision log. A PM who receives the folder sees only public and team content. To include your own private notes on your own machine, set one switch.</p>
+<pre>BML_INCLUDE_PRIVATE=1</pre>
+<p class="muted" style="font-size:14px">Before you hand a library file with private content to anyone, check what your former employers allow.</p>
+</section>
+
+<section style="display:flex;flex-direction:column;gap:14px">
+<h2 class="disp" style="font-size:24px">The watch</h2>
+<p class="serif" style="font-size:19px;line-height:1.5">The watch script reads the feeds and pages you list, picks out passages that describe how a company earns money, and checks each one against the library. It writes a candidates file. It never edits the library.</p>
+<pre>{
+  "sources": [
+    { "url": "https://example.com/feed.xml", "kind": "feed" }
+  ],
+  "keywords": ["subscription", "revenue share", "as a service", "per unit"],
+  "out": "candidates.json"
+}</pre>
+<pre>python bml_watch.py watch.json</pre>
+<p class="muted" style="font-size:14px">To run it daily, add one line to your scheduler, for example cron: 0 7 * * * python /path/to/bml_watch.py /path/to/watch.json</p>
+</section>
+
+<section style="display:flex;flex-wrap:wrap;gap:12px 14px">
+<a class="btn" href="Review.dc.html">Open the watch setup</a>
+<a class="btn alt" href="Main.dc.html">Back to the library</a>
+</section>
+
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1260,"height":1900}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

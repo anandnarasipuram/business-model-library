@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Move a model to another sector</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<!--FONTS-->
+<style>
+/*BASE*/
+.tr{display:flex;flex-wrap:wrap;gap:6px 24px;padding:14px 16px;border-top:1px solid #C5CBC4;align-items:baseline}
+.tr.head{border-top:1.5px solid #14202B;font-weight:700;font-size:14px;color:#54606D}
+.tr.diff{background:#FBFBF8}
+</style>
+</helmet>
+<div style="min-height:1700px;background:#E6E9E3">
+
+<!--NAV:transplant-->
+
+<div style="max-width:1280px;margin:0 auto;padding:48px 40px 80px;display:flex;flex-direction:column;gap:32px">
+
+<div style="display:flex;flex-direction:column;gap:14px;max-width:820px">
+<h1 class="disp" style="font-size:44px;line-height:1.04">Move a model to another sector</h1>
+<p class="serif" style="font-size:21px;line-height:1.5">Pick a model that works in one sector and see what each of its five mechanism facts becomes in another. Every mapping here is a suggested analogy, not evidence. Treat it as a question to test.</p>
+</div>
+
+<div style="display:flex;flex-direction:column;gap:16px">
+<div style="display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center">
+<span style="font-weight:700">Take the model</span>
+<div role="group" aria-label="Source model" style="display:flex;flex-wrap:wrap;gap:8px">
+<sc-for list="{{fromOpts}}" as="w" hint-placeholder-count="2">
+<button type="button" class="pill" aria-pressed="{{w.pressed}}" onClick="{{w.pick}}" style="background:{{w.bg}};color:{{w.fg}}">{{w.name}}</button>
+</sc-for>
+</div>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center">
+<span style="font-weight:700">Into the sector</span>
+<div role="group" aria-label="Target sector" style="display:flex;flex-wrap:wrap;gap:8px">
+<sc-for list="{{toOpts}}" as="w" hint-placeholder-count="3">
+<button type="button" class="pill" aria-pressed="{{w.pressed}}" onClick="{{w.pick}}" style="background:{{w.bg}};color:{{w.fg}}">{{w.name}}</button>
+</sc-for>
+</div>
+</div>
+<label class="chk" style="font-weight:600"><input type="checkbox" id="use-private" checked="{{usePrivate}}" onChange="{{togglePrivate}}">Include my private entries as sources</label>
+</div>
+
+<div style="display:flex;flex-wrap:wrap;gap:48px;align-items:flex-start">
+
+<div style="flex:1 1 680px;min-width:0;display:flex;flex-direction:column;gap:20px">
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:12px 16px;background:#F3F4EF;border:1.5px dashed #14202B">
+<span class="ev guessed" aria-hidden="true"></span>
+<b>Guessed</b>
+<span class="muted" style="font-size:15px">Suggested analogy. Check it against a source before it goes into a business case.</span>
+</div>
+
+<div style="background:#F3F4EF;border:1.5px solid #14202B;padding:8px 0 0">
+<div class="tr head"><span style="flex:0 0 150px">Fact</span><span style="flex:1 1 220px">{{fromHead}}</span><span style="flex:1 1 220px">{{toHead}}</span></div>
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="5">
+<div class="tr {{r.cls}}">
+<span style="flex:0 0 150px;font-weight:600">{{r.fact}}</span>
+<span class="serif" style="flex:1 1 220px;font-size:17px;line-height:1.45">{{r.from}}</span>
+<span class="serif" style="flex:1 1 220px;font-size:17px;line-height:1.45">{{r.to}} <sc-if value="{{r.changed}}" hint-placeholder-val="{{ false }}"><span class="chip" style="margin-left:6px">Changes</span></sc-if></span>
+</div>
+</sc-for>
+</div>
+
+<sc-if value="{{notCurated}}" hint-placeholder-val="{{ false }}">
+<div style="padding:24px 26px;background:#F3F4EF;border:1.5px dashed #14202B">
+<p class="serif" style="font-size:19px;line-height:1.5">This pair is not worked out yet. Ask in Claude: it maps the five facts of the model to the new sector and labels the answer Guessed.</p>
+<a class="btn alt sm" href="Connect.dc.html" style="margin-top:14px">How to use the library in Claude</a>
+</div>
+</sc-if>
+</div>
+
+<div style="flex:1 1 300px;max-width:380px;display:flex;flex-direction:column;gap:20px">
+<div style="display:flex;flex-direction:column;gap:12px;padding:20px;background:#F3F4EF;border:1.5px solid #14202B">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><h2 class="disp" style="font-size:20px">Transplant risk</h2><span class="chip {{riskCls}}">{{risk}}</span></div>
+<sc-for list="{{why}}" as="w" hint-placeholder-count="2"><p class="serif" style="font-size:17px;line-height:1.45">{{w}}</p></sc-for>
+</div>
+<div style="display:flex;flex-direction:column;gap:8px;padding:20px;background:#F3F4EF;border:1px solid #C5CBC4">
+<h2 class="disp" style="font-size:18px">Check the rules first</h2>
+<p class="serif" style="font-size:17px;line-height:1.45">{{gate}}</p>
+</div>
+<div style="display:flex;flex-direction:column;gap:8px;padding:20px;background:#14202B;color:#F3F4EF">
+<h2 class="disp" style="font-size:18px">First test</h2>
+<p style="font-size:15px;line-height:1.5">{{first}}</p>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:10px 14px">
+<a class="btn sm" href="Add.dc.html">Draft it as a new model</a>
+<a class="btn alt sm" href="Premortem.dc.html">Run a pre-mortem</a>
+</div>
+</div>
+
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1360,"height":1700}}'>
+const LIB = /*DATA:transplant*/null;
+const TR = /*DATA:TRANSPLANTS*/null;
+const SOURCES = ['hwsw', 'save'];
+const TARGETS = ['EV charging', 'PV and storage', 'Retail supply and tariffs'];
+
+class Component extends DCLogic {
+constructor(props) {
+super(props);
+this.state = { from: 'hwsw', to: 'EV charging', usePrivate: true };
+}
+renderVals() {
+const s = this.state;
+const froms = LIB.filter((m) => SOURCES.indexOf(m.id) >= 0 && (s.usePrivate || m.layer !== 'private'));
+const from = froms.find((m) => m.id === s.from) || froms[0];
+const key = from.id + '|' + s.to;
+const t = TR[key] || null;
+const fromOpts = froms.map((m) => ({
+name: m.name, pressed: m.id === from.id,
+bg: m.id === from.id ? '#14202B' : '#F3F4EF', fg: m.id === from.id ? '#F3F4EF' : '#14202B',
+pick: () => this.setState({ from: m.id })
+}));
+const toOpts = TARGETS.map((x) => ({
+name: x, pressed: x === s.to,
+bg: x === s.to ? '#14202B' : '#F3F4EF', fg: x === s.to ? '#F3F4EF' : '#14202B',
+pick: () => this.setState({ to: x })
+}));
+const rows = t ? t.rows.map((r) => ({ fact: r.fact, from: r.from, to: r.to, changed: r.from !== r.to, cls: r.from !== r.to ? 'diff' : '' })) : [];
+return {
+fromOpts, toOpts, usePrivate: s.usePrivate,
+togglePrivate: () => this.setState({ usePrivate: !s.usePrivate }),
+fromHead: 'In ' + from.sectors.join(' and '), toHead: 'In ' + s.to,
+rows, notCurated: !t,
+risk: t ? t.risk : 'Not rated', riskCls: t && t.risk === 'High' ? 'bad' : (t ? '' : 'off'),
+why: t ? t.why : ['No analogy recorded for this pair.'],
+gate: t ? t.gate : 'Check who may run the model in the new sector before anything else.',
+first: t ? t.first : 'Write the five facts for the new sector in one sentence each.'
+};
+}
+}
+</script>
+</body>
+</html>
