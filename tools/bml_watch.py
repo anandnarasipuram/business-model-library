@@ -22,6 +22,8 @@ import sys
 import urllib.parse
 import urllib.request
 
+import pathlib as _pl, sys as _sys
+_sys.path.insert(0, str(_pl.Path(__file__).resolve().parent.parent))
 import bml_core as core
 
 MAX_BYTES = 500_000

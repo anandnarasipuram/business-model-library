@@ -5,11 +5,12 @@ One repo, one version. A library of business models for energy and IoT products,
 ## What is in here
 | Path | What it is |
 |---|---|
-| `app.py`, `store.py`, `bml_core.py` | The Streamlit app: library, match a use case, pre-mortem, move to a sector. After password login: add a model, log decisions. |
+| `app.py`, `store.py`, `bml_core.py` | The Streamlit app: library, match a use case, pre-mortem, move to a sector, company index. After password login: add a model, log decisions. |
 | `library_public.json` | The 36 public models. Private models, notes and decisions are never in this repo. |
+| `companies.csv` | The company index: 101 European and some non-European energy and IoT companies, with products, business model, catalogue model and profit evidence with source links. |
 | `setup.sql`, `secrets.toml.example` | Supabase tables and the secrets template for hosting. |
-| `tools/` | MCP server, watch script and tests that use the same library. See `tools/README.md`. |
-| `canvas/` | Sources of the Claude design canvas (the `.dc.html` boards, public library data, build and check scripts). |
+| `tools/` | MCP server, watch script and tests. They read `library_public.json` and `bml_core.py` from the repo root. See `tools/README.md`. |
+| `canvas/` | Sources of the Claude design canvas (the `.dc.html` boards and the build and check scripts; the build reads `library_public.json`). |
 
 ## Run locally
 ```bash

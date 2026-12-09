@@ -1,12 +1,14 @@
 """MCP server for the Business Model Library.
 
 Run:  python bml_mcp_server.py
-Env:  BML_LIBRARY          path to library.json (default: next to this file)
+Env:  BML_LIBRARY          path to library.json (default: library_public.json in the repo root)
       BML_INCLUDE_PRIVATE  set to 1 to include your private entries, notes and decisions
       BML_DECISIONS        path of the decision log (default: decisions.jsonl next to the library)
 """
 from __future__ import annotations
 
+import pathlib as _pl, sys as _sys
+_sys.path.insert(0, str(_pl.Path(__file__).resolve().parent.parent))
 import bml_core as core
 
 try:  # mcp 2.x

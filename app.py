@@ -1,8 +1,10 @@
-import datetime, re, uuid
+import datetime, pathlib, re, uuid
+import pandas as pd
 import streamlit as st
 import bml_core as b
 from store import get_store
 
+HERE = pathlib.Path(__file__).resolve().parent
 st.set_page_config(page_title="Business Model Library", page_icon="🔌", layout="wide")
 
 
@@ -13,7 +15,7 @@ def store():
 
 @st.cache_data
 def base_lib():
-    return b.load_library("library_public.json", include_private=False)
+    return b.load_library(str(HERE / "library_public.json"), include_private=False)
 
 
 def secret(key, default=""):
@@ -62,8 +64,8 @@ st.title("Business Model Library")
 st.caption(f"{len(models)} business models for energy and IoT products. Desk research from public sources: "
            "'Assumed' means described by the company, not proven to work.")
 
-tabs = ["Library", "Match a use case", "Pre-mortem", "Move to a sector"] + (["Add a model", "Decisions"] if owner else [])
-tab_lib, tab_match, tab_pre, tab_move, *owner_tabs = st.tabs(tabs)
+tabs = ["Library", "Match a use case", "Pre-mortem", "Move to a sector", "Companies"] + (["Add a model", "Decisions"] if owner else [])
+tab_lib, tab_match, tab_pre, tab_move, tab_comp, *owner_tabs = st.tabs(tabs)
 
 
 def show_model(m):
@@ -133,6 +135,34 @@ with tab_move:
         st.table({"Fact": list(out["facts"]), "Today": list(out["facts"].values())})
         st.info(out["instruction"])
 
+
+@st.cache_data
+def get_companies():
+    return pd.read_csv(HERE / "companies.csv").fillna("")
+
+
+with tab_comp:
+    cdf = get_companies()
+    st.write(f"{len(cdf)} companies in the index. 'Catalogue model' shows which library model fits their business model; "
+             "'Not mapped yet' means nobody has checked. Profit evidence is only as good as its source link.")
+    k1, k2, k3 = st.columns([3, 2, 2])
+    cq = k1.text_input("Search companies", placeholder="e.g. heat pump, metering, battery")
+    cseg = k2.selectbox("Segment", [""] + sorted(s for s in cdf["Segment"].unique() if s), format_func=lambda s: s or "All segments")
+    cmap = k3.selectbox("Mapping", ["All", "Mapped to a model", "Not mapped yet"])
+    view = cdf
+    if cq:
+        mask = view.apply(lambda r: cq.lower() in " ".join(map(str, r.values)).lower(), axis=1)
+        view = view[mask]
+    if cseg:
+        view = view[view["Segment"] == cseg]
+    if cmap == "Mapped to a model":
+        view = view[~view["Catalogue model"].str.startswith("Not mapped")]
+    elif cmap == "Not mapped yet":
+        view = view[view["Catalogue model"].str.startswith("Not mapped")]
+    st.write(f"{len(view)} shown")
+    st.dataframe(view, hide_index=True,
+                 column_config={"Source": st.column_config.LinkColumn("Source", display_text="open")})
+    st.download_button("Download as CSV", cdf.to_csv(index=False).encode("utf-8"), "companies.csv", "text/csv")
 
 if owner:
     tab_add, tab_dec = owner_tabs

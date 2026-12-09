@@ -32,7 +32,7 @@ _STOP = set(
 
 def default_library_path() -> pathlib.Path:
     env = os.environ.get("BML_LIBRARY")
-    return pathlib.Path(env) if env else pathlib.Path(__file__).resolve().parent / "library.json"
+    return pathlib.Path(env) if env else pathlib.Path(__file__).resolve().parent / "library_public.json"
 
 
 def include_private_default() -> bool:

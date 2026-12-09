@@ -1,6 +1,6 @@
 # Business Model Library: MCP server and watch
 
-Files: `library.json` (the data), `bml_core.py` (logic), `bml_mcp_server.py` (MCP), `bml_watch.py` (watch queue), `test_bml.py`.
+Files: `../library_public.json` (the data), `../bml_core.py` (logic), `bml_mcp_server.py` (MCP), `bml_watch.py` (watch queue), `test_bml.py`.
 
 ## Install
     pip install mcp pytest

@@ -13,7 +13,10 @@ SRC = ROOT / "src"
 OUT = ROOT / "build" / "project"
 OUT.mkdir(parents=True, exist_ok=True)
 
-LIB = json.loads((SRC / "library.json").read_text(encoding="utf-8"))
+LIB_FILE = SRC / "library.json"
+if not LIB_FILE.exists():
+    LIB_FILE = ROOT.parent / "library_public.json"
+LIB = json.loads(LIB_FILE.read_text(encoding="utf-8"))
 
 FONTS = (
     '<link rel="preconnect" href="https://fonts.googleapis.com">\n'
