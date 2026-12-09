@@ -2,10 +2,12 @@ import datetime, pathlib, re, uuid
 import pandas as pd
 import streamlit as st
 import bml_core as b
+import theme
 from store import get_store
 
 HERE = pathlib.Path(__file__).resolve().parent
 st.set_page_config(page_title="Business Model Library", page_icon="🔌", layout="wide")
+st.markdown(theme.CSS, unsafe_allow_html=True)
 
 
 @st.cache_resource
@@ -60,9 +62,10 @@ models = lib["models"]
 names = {m["id"]: m["name"] for m in models}
 sectors = sorted({s for m in models for s in m["sectors"]})
 
-st.title("Business Model Library")
-st.caption(f"{len(models)} business models for energy and IoT products. Desk research from public sources: "
-           "'Assumed' means described by the company, not proven to work.")
+st.markdown(f'<div class="bml-nav">{theme.LOGO}<span class="t">Business Model Library</span></div>', unsafe_allow_html=True)
+st.markdown('<div class="bml-hero">Which business model fits your energy or IoT product?</div>', unsafe_allow_html=True)
+st.markdown(f'<div class="bml-sub">{len(models)} business models, each with the five facts: who pays, who gets paid, trigger, how often, who owns the asset. '
+            'Desk research from public sources. Assumed means described by the company, not proven to work.</div>', unsafe_allow_html=True)
 
 tabs = ["Library", "Match a use case", "Pre-mortem", "Move to a sector", "Companies"] + (["Add a model", "Decisions"] if owner else [])
 tab_lib, tab_match, tab_pre, tab_move, tab_comp, *owner_tabs = st.tabs(tabs)
@@ -70,13 +73,17 @@ tab_lib, tab_match, tab_pre, tab_move, tab_comp, *owner_tabs = st.tabs(tabs)
 
 def show_model(m):
     f = m["facts"]
+    st.markdown(theme.chips(m["sectors"]) + theme.chips(m.get("valueStreams", []), off=True), unsafe_allow_html=True)
     st.markdown(m["summary"])
     st.table({"Fact": ["Who pays", "Who gets paid", "Trigger", "How often", "Who owns the asset"],
               "Value": [f["payer"], f["payee"], f["trigger"], f["cadence"], f["owner"]]})
-    if m.get("numbers"):
+    nums = [n for n in m.get("numbers", []) if n.get("value") not in (None, "")]
+    if nums:
         st.markdown("**Numbers**")
-        for n in m["numbers"]:
-            st.markdown(f"- {n['label']}: {n['value']} _(source: {n['source']})_")
+        for n in nums:
+            st.markdown(f"- {n['label']}: {n['value']} _(source: {n.get('source') or 'none given'})_")
+    elif m.get("numbers"):
+        st.markdown('<div class="bml-muted">No numbers filled in yet for this model.</div>', unsafe_allow_html=True)
     if m.get("cases"):
         st.markdown("**Cases**")
         for c in m["cases"]:
@@ -105,7 +112,7 @@ with tab_lib:
     res = b.search_models(lib, query=q, sector=sec, min_evidence=ev, limit=50)
     st.write(f"{len(res)} models")
     for r in res:
-        with st.expander(f"{r['name']}  ·  {r['evidence']}"):
+        with st.expander(f"{theme.EV_GLYPH.get(r['evidence'], '○')}  {r['name']}  ·  {r['evidence']}"):
             show_model(b.get_model(lib, r["id"]))
 
 with tab_match:
@@ -160,7 +167,8 @@ with tab_comp:
     elif cmap == "Not mapped yet":
         view = view[view["Catalogue model"].str.startswith("Not mapped")]
     st.write(f"{len(view)} shown")
-    st.dataframe(view, hide_index=True,
+    show_cols = ["Company", "Country", "Segment", "Catalogue model", "Profit evidence", "Products or offering", "Business model (as stated in the source)", "Why it is listed", "Source"]
+    st.dataframe(view[show_cols], hide_index=True,
                  column_config={"Source": st.column_config.LinkColumn("Source", display_text="open")})
     st.download_button("Download as CSV", cdf.to_csv(index=False).encode("utf-8"), "companies.csv", "text/csv")
 
