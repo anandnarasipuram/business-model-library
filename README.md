@@ -12,6 +12,11 @@ One repo, one version. A library of business models for energy and IoT products,
 | `tools/` | MCP server, watch script and tests. They read `library_public.json` and `bml_core.py` from the repo root. See `tools/README.md`. |
 | `canvas/` | Sources of the Claude design canvas (the `.dc.html` boards and the build and check scripts; the build reads `library_public.json`). |
 
+## Website on Cloudflare
+`web/` turns the boards in `canvas/src` into a site, served by a Cloudflare Worker (`wrangler.jsonc`). Every push to `main` deploys it.
+
+To allow saving, add two secrets to the Worker in the Cloudflare dashboard: `APP_PASSWORD` (long) and `SUPABASE_SECRET_KEY`. Without them the site is read-only.
+
 ## Run locally
 ```bash
 pip install -r requirements.txt

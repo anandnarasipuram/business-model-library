@@ -1,3 +1,7 @@
 .streamlit/secrets.toml
 bml_data.json
 __pycache__/
+web/dist/
+canvas/build/
+.wrangler/
+.dev.vars
